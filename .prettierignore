@@ -6,4 +6,4 @@ playwright-report
 test-results
 AGENTS.md
 docs/SPEC.md
-filings.json
+src/data/filings.json
