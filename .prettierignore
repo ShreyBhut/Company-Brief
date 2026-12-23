@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+ai-chats
+playwright-report
+test-results
+AGENTS.md
+docs/SPEC.md
+src/data/filings.json
