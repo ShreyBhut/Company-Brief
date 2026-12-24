@@ -30,8 +30,43 @@ describe('checkLoanDates and analyzeLoans', () => {
     })
     expect(findings[0]?.found).toContain('30 Jun 2019')
     expect(findings[0]?.found).toContain('20 Jan 2020')
-    expect(findings[0]?.did).toMatch(/not shown as outstanding/i)
+    expect(findings[0]?.did).toContain('did not show the loan as outstanding')
+    expect(findings[0]?.verify).toContain(
+      'suggest the registration was filed before the repayment',
+    )
     expect(findings[0]?.verify).toMatch(/do not always follow filing dates/i)
+  })
+
+  it('explains reverse filing numbers without hard-coding IDs', () => {
+    const payload = {
+      company: 'Reverse ID Loan Co',
+      filings: [
+        {
+          id: 'LN-20',
+          form: 'Loan registered',
+          filed: '2022-09-01',
+          financial_year: null,
+          lender: 'Deccan Bank',
+          amount_inr: 2000000,
+        },
+        {
+          id: 'LN-05',
+          form: 'Loan repaid',
+          filed: '2022-04-01',
+          financial_year: null,
+          lender: 'Deccan Bank',
+          amount_inr: 2000000,
+        },
+      ],
+    }
+
+    const findings = checkLoanDates(buildContext(JSON.stringify(payload)))
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.verify).toContain(
+      'suggest the repayment was filed before the registration',
+    )
+    expect(findings[0]?.verify).toContain('LN-05')
+    expect(findings[0]?.verify).toContain('LN-20')
   })
 
   it('flags a repayment with no matching registration', () => {

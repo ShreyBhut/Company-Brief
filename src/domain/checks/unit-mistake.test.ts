@@ -34,6 +34,8 @@ describe('checkUnitMistake', () => {
       financialYears: ['2023-24'],
     })
     expect(findings[0]?.found).toContain('₹8.91 L')
+    expect(findings[0]?.found).toContain('about 72×')
+    expect(findings[0]?.found).not.toContain('over 72×')
     expect(findings[0]?.did).toContain('₹8.91 Cr')
   })
 

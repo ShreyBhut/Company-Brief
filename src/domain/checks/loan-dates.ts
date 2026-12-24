@@ -85,6 +85,20 @@ export function analyzeLoans(filings: ParsedFiling[]): LoanAnalysis {
   return { registrations, repayments, pairs, outstanding, unmatchedRepayments }
 }
 
+function describeFilingNumberClue(regId: string, repId: string): string {
+  const order = repId.localeCompare(regId, undefined, {
+    numeric: true,
+    sensitivity: 'base',
+  })
+  if (order > 0) {
+    return `Filing numbers (${repId} comes after ${regId}) suggest the registration was filed before the repayment, though filing numbers do not always follow filing dates.`
+  }
+  if (order < 0) {
+    return `Filing numbers (${repId} comes before ${regId}) suggest the repayment was filed before the registration, though filing numbers do not always follow filing dates.`
+  }
+  return `Filing numbers (${regId} and ${repId}) do not always follow filing dates.`
+}
+
 export function checkLoanDates(context: CheckContext): Finding[] {
   const analysis = analyzeLoans(context.filings)
   const findings: Finding[] = []
@@ -101,8 +115,8 @@ export function checkLoanDates(context: CheckContext): Finding[] {
       group: 'check',
       title: `Loan repayment filed before registration (${reg.lender})`,
       found: `Loan of ${formatRupees(reg.amountInr)} with ${reg.lender}: repayment (${rep.id}) is filed ${formatDisplayDate(rep.filed)}, earlier than registration (${reg.id}) filed ${formatDisplayDate(reg.filed)}.`,
-      did: 'Kept both dates exactly as filed and left the loan not shown as outstanding.',
-      verify: `Confirm the actual registration and repayment dates. Filing numbers (${rep.id} after ${reg.id}) may be a clue, though filing numbers do not always follow filing dates.`,
+      did: 'Kept both dates as filed and did not show the loan as outstanding.',
+      verify: `Confirm the actual registration and repayment dates. ${describeFilingNumberClue(reg.id, rep.id)}`,
       filingIds: [reg.id, rep.id],
       financialYears,
     })
