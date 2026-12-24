@@ -4,6 +4,7 @@ import type {
   FindingDraft,
   FindingGroup,
   NormalizedContext,
+  StoryView,
 } from '../types.ts'
 import { checkDuplicateFilings } from './duplicate-filings.ts'
 import { checkLateAccounts } from './late-accounts.ts'
@@ -61,8 +62,9 @@ function buildFindingId(draft: FindingDraft, usedIds: Set<string>): string {
 export function runChecks(
   context: NormalizedContext,
   today: string,
+  view: StoryView = 'likely',
 ): Finding[] {
-  const checkContext: CheckContext = { ...context, today }
+  const checkContext: CheckContext = { ...context, today, view }
   const sortedDrafts = CHECK_RULES.flatMap((rule) => rule(checkContext)).sort(
     (a, b) => GROUP_ORDER[a.group] - GROUP_ORDER[b.group],
   )

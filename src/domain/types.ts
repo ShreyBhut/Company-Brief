@@ -183,4 +183,5 @@ export type NormalizedContext = {
 
 export type CheckContext = NormalizedContext & {
   today: string
+  view?: StoryView
 }

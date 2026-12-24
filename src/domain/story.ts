@@ -36,6 +36,7 @@ function buildYearAccountsView(
   summary: AccountsYearSummary,
   resolved: ResolvedAccountsFigures | undefined,
   prevResolved: ResolvedAccountsFigures | null,
+  prevIsPartYear: boolean,
 ): YearAccountsView | null {
   const delta = getRevisionDelta(summary)
   const revisionSummary =
@@ -79,6 +80,7 @@ function buildYearAccountsView(
         display: '—',
         comparedToFy: null,
         isAfterGap: false,
+        usesLikelyValue: false,
       },
       profitChange: {
         status: 'none',
@@ -86,6 +88,7 @@ function buildYearAccountsView(
         display: '—',
         comparedToFy: null,
         isAfterGap: false,
+        usesLikelyValue: false,
       },
     }
   }
@@ -118,8 +121,8 @@ function buildYearAccountsView(
     filedProfitDisplay: formatRupees(resolved.filing.profitRupees),
     marginPct,
     marginDisplay: marginPct !== null ? formatPercent(marginPct, 1) : null,
-    revenueChange: computeRevenueChange(resolved, prevResolved),
-    profitChange: computeProfitChange(resolved, prevResolved),
+    revenueChange: computeRevenueChange(resolved, prevResolved, prevIsPartYear),
+    profitChange: computeProfitChange(resolved, prevResolved, prevIsPartYear),
   }
 }
 
@@ -128,12 +131,14 @@ export function buildStory(
   view: StoryView,
   today: string,
 ): CompanyStory {
-  const findings = runChecks(context, today)
+  const findings = runChecks(context, today, view)
   const mistakes = detectUnitMistakes(context)
   const eventsByYear = buildEventsByYear(context.filings)
   const loans = analyzeLoans(context.filings)
   const shareholdersRange = computeShareholdersRange(context)
   const shareAllotments = collectShareAllotments(context.filings)
+  const skipFirst = isPartFirstAccountsYear(context)
+  const firstAccountsFy = context.accountsYears[0]
 
   const resolvedByFy = new Map<string, ResolvedAccountsFigures>()
   const resolvedList: ResolvedAccountsFigures[] = []
@@ -152,8 +157,10 @@ export function buildStory(
     const arList = context.annualReturnsByYear.get(fy) ?? []
     const latestAr = arList[arList.length - 1]
     const resolved = resolvedByFy.get(fy)
+    const prevIsPartYear =
+      skipFirst && prevResolved !== null && prevResolved.fy === firstAccountsFy
     const accounts = summary
-      ? buildYearAccountsView(summary, resolved, prevResolved)
+      ? buildYearAccountsView(summary, resolved, prevResolved, prevIsPartYear)
       : null
     if (resolved) prevResolved = resolved
 
@@ -182,8 +189,6 @@ export function buildStory(
     context: findings.filter((f) => f.group === 'context'),
   }
 
-  const skipFirst = isPartFirstAccountsYear(context)
-  const firstAccountsFy = context.accountsYears[0]
   const firstFull =
     resolvedList.find((item) => !skipFirst || item.fy !== firstAccountsFy) ??
     null

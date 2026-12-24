@@ -66,6 +66,7 @@ function hasYearGap(currFy: string, prevFy: string): boolean {
 export function computeRevenueChange(
   curr: ResolvedAccountsFigures,
   prev: ResolvedAccountsFigures | null,
+  prevIsPartYear = false,
 ): RevenueChange {
   if (!prev) {
     return {
@@ -74,9 +75,20 @@ export function computeRevenueChange(
       display: '—',
       comparedToFy: null,
       isAfterGap: false,
+      usesLikelyValue: false,
     }
   }
   const isAfterGap = hasYearGap(curr.fy, prev.fy)
+  if (prevIsPartYear) {
+    return {
+      status: 'part_year',
+      pct: null,
+      display: `Not compared: FY ${prev.fy} was a part year`,
+      comparedToFy: prev.fy,
+      isAfterGap,
+      usesLikelyValue: false,
+    }
+  }
   if (!curr.comparable || !prev.comparable || prev.revenueRupees <= 0) {
     return {
       status: 'not_comparable',
@@ -84,6 +96,7 @@ export function computeRevenueChange(
       display: 'not comparable',
       comparedToFy: prev.fy,
       isAfterGap,
+      usesLikelyValue: false,
     }
   }
   const pct =
@@ -94,12 +107,14 @@ export function computeRevenueChange(
     display: formatSignedPercent(pct, 0),
     comparedToFy: prev.fy,
     isAfterGap,
+    usesLikelyValue: curr.isLikelyAdjusted || prev.isLikelyAdjusted,
   }
 }
 
 export function computeProfitChange(
   curr: ResolvedAccountsFigures,
   prev: ResolvedAccountsFigures | null,
+  prevIsPartYear = false,
 ): ProfitChange {
   if (!prev) {
     return {
@@ -108,6 +123,7 @@ export function computeProfitChange(
       display: '—',
       comparedToFy: null,
       isAfterGap: false,
+      usesLikelyValue: false,
     }
   }
   const isAfterGap = hasYearGap(curr.fy, prev.fy)
@@ -118,8 +134,10 @@ export function computeProfitChange(
       display: 'not comparable',
       comparedToFy: prev.fy,
       isAfterGap,
+      usesLikelyValue: false,
     }
   }
+  const usesLikelyValue = curr.isLikelyAdjusted || prev.isLikelyAdjusted
   if (prev.profitRupees < 0 && curr.profitRupees > 0) {
     return {
       status: 'loss_to_profit',
@@ -127,6 +145,7 @@ export function computeProfitChange(
       display: 'moved from loss to profit',
       comparedToFy: prev.fy,
       isAfterGap,
+      usesLikelyValue,
     }
   }
   if (prev.profitRupees > 0 && curr.profitRupees < 0) {
@@ -136,6 +155,7 @@ export function computeProfitChange(
       display: 'moved from profit to loss',
       comparedToFy: prev.fy,
       isAfterGap,
+      usesLikelyValue,
     }
   }
   if (prev.profitRupees <= 0) {
@@ -148,6 +168,17 @@ export function computeProfitChange(
           : 'loss widened',
       comparedToFy: prev.fy,
       isAfterGap,
+      usesLikelyValue,
+    }
+  }
+  if (prevIsPartYear) {
+    return {
+      status: 'part_year',
+      pct: null,
+      display: `Not compared: FY ${prev.fy} was a part year`,
+      comparedToFy: prev.fy,
+      isAfterGap,
+      usesLikelyValue: false,
     }
   }
   const pct =
@@ -158,6 +189,7 @@ export function computeProfitChange(
     display: formatSignedPercent(pct, 0),
     comparedToFy: prev.fy,
     isAfterGap,
+    usesLikelyValue,
   }
 }
 
@@ -184,7 +216,9 @@ export function computeHeadlines(
       latest.isLikelyAdjusted || (prevToLatest?.isLikelyAdjusted ?? false)
 
     let changeNote = `FY ${latest.fy}`
-    if (revChange?.status === 'not_comparable') {
+    if (revChange?.status === 'part_year') {
+      changeNote = revChange.display
+    } else if (revChange?.status === 'not_comparable') {
       const unitMistakeFy =
         latest.isFlagged && !latest.isLikelyAdjusted
           ? latest.fy

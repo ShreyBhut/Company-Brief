@@ -42,17 +42,19 @@ export type ShareAllotmentSummary = {
 }
 
 export type RevenueChange = {
-  status: 'computed' | 'not_comparable' | 'none'
+  status: 'computed' | 'not_comparable' | 'part_year' | 'none'
   pct: number | null
   display: string
   comparedToFy: string | null
   isAfterGap: boolean
+  usesLikelyValue: boolean
 }
 
 export type ProfitChange = {
   status:
     | 'computed'
     | 'not_comparable'
+    | 'part_year'
     | 'loss_to_profit'
     | 'profit_to_loss'
     | 'both_loss'
@@ -61,6 +63,7 @@ export type ProfitChange = {
   display: string
   comparedToFy: string | null
   isAfterGap: boolean
+  usesLikelyValue: boolean
 }
 
 export type SupersededAccountsSummary = {

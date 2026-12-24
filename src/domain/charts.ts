@@ -250,7 +250,11 @@ export function buildChartModel(
         valueRupees: accounts.revenueRupees,
         display: isUnreadable ? 'Figures unreadable' : accounts.revenueDisplay,
         filedDisplay: accounts.filedRevenueDisplay,
-        changeDisplay: accounts.revenueChange.display,
+        changeDisplay:
+          accounts.revenueChange.usesLikelyValue &&
+          accounts.revenueChange.display !== '—'
+            ? `${accounts.revenueChange.display} (likely figure)`
+            : accounts.revenueChange.display,
         scale: revenueScale,
         isLikelyAdjusted: accounts.isLikelyAdjusted,
         isCheckUnit,
@@ -262,7 +266,11 @@ export function buildChartModel(
         valueRupees: accounts.profitRupees,
         display: isUnreadable ? 'Figures unreadable' : accounts.profitDisplay,
         filedDisplay: accounts.filedProfitDisplay,
-        changeDisplay: accounts.profitChange.display,
+        changeDisplay:
+          accounts.profitChange.usesLikelyValue &&
+          accounts.profitChange.display !== '—'
+            ? `${accounts.profitChange.display} (likely figure)`
+            : accounts.profitChange.display,
         scale: profitScale,
         isLikelyAdjusted: accounts.isLikelyAdjusted,
         isCheckUnit,

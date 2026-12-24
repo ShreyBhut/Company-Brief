@@ -137,10 +137,19 @@ describe('SPEC section 6 expected results for the sample', () => {
 
     const fy2024 = story.years.find((y) => y.financialYear === '2024-25')
     expect(fy2024?.accounts?.revenueChange.display).toBe('not comparable')
+    expect(fy2024?.accounts?.profitChange.display).toBe('not comparable')
     expect(story.headlines.latestRevenue?.changeDisplay).toBe('not comparable')
     expect(story.headlines.latestRevenue?.changeNote).toBe(
       'Not comparable: check the FY 2023-24 unit',
     )
+
+    const unitFindingFiled = story.findings.find(
+      (f) => f.kind === 'unit_mistake',
+    )
+    expect(unitFindingFiled?.did).toContain('₹8.91 L')
+    expect(unitFindingFiled?.did).toContain('not comparable')
+    expect(unitFindingFiled?.did).not.toContain('₹8.91 Cr')
+    expect(unitFindingFiled?.did).not.toContain('₹77 L')
   })
 
   it('computes record counts, headline growth, and revision delta', () => {
@@ -161,6 +170,31 @@ describe('SPEC section 6 expected results for the sample', () => {
       multipleDisplay: '11.7×',
       status: 'computed',
     })
+
+    const fy2017 = story.years.find((y) => y.financialYear === '2017-18')
+    expect(fy2017?.accounts?.revenueChange).toMatchObject({
+      status: 'part_year',
+      pct: null,
+      display: 'Not compared: FY 2016-17 was a part year',
+      comparedToFy: '2016-17',
+    })
+    expect(fy2017?.accounts?.profitChange).toMatchObject({
+      status: 'loss_to_profit',
+      display: 'moved from loss to profit',
+      comparedToFy: '2016-17',
+    })
+
+    const fy2023 = story.years.find((y) => y.financialYear === '2023-24')
+    expect(fy2023?.accounts?.revenueChange.usesLikelyValue).toBe(true)
+    expect(fy2023?.accounts?.profitChange.usesLikelyValue).toBe(true)
+    const fy2024 = story.years.find((y) => y.financialYear === '2024-25')
+    expect(fy2024?.accounts?.revenueChange.usesLikelyValue).toBe(true)
+    expect(fy2024?.accounts?.profitChange.usesLikelyValue).toBe(true)
+
+    const unitFindingLikely = story.findings.find(
+      (f) => f.kind === 'unit_mistake',
+    )
+    expect(unitFindingLikely?.did).toContain('₹8.91 Cr')
 
     const fy2021 = story.years.find((y) => y.financialYear === '2021-22')
     expect(fy2021?.accounts?.revisionSummary).toBe(

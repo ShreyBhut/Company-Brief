@@ -146,12 +146,17 @@ export function checkUnitMistake(context: CheckContext): FindingDraft[] {
       mistake.suggestedRevenueRupees !== null &&
       mistake.suggestedProfitRupees !== null
     ) {
+      const didText =
+        context.view === 'filed'
+          ? `Showing the filed values (${formatRupees(mistake.filedRevenueRupees)} revenue and ${formatRupees(mistake.filedProfitRupees)} profit) and marking year-on-year changes involving FY ${mistake.financialYear} as "not comparable". Switch to "Likely reading" to see the suggested ${mistake.suggestedUnit} reading.`
+          : `In "Likely reading" view, read both figures in ${mistake.suggestedUnit} as ${formatRupees(mistake.suggestedRevenueRupees)} revenue and ${formatRupees(mistake.suggestedProfitRupees)} profit, keeping the filed numbers beside them.`
+
       findings.push({
         kind: 'unit_mistake',
         group: 'check',
         title: `Probable unit mistake in FY ${mistake.financialYear}`,
         found: `FY ${mistake.financialYear} (${mistake.filingId}) reports ${filedSummary}, about ${Math.round(mistake.ratio)}× off nearby years (comparison median ${formatRupees(mistake.comparisonRevenueRupees)}).`,
-        did: `In the default "likely reading" view, read both figures in ${mistake.suggestedUnit} as ${formatRupees(mistake.suggestedRevenueRupees)} revenue and ${formatRupees(mistake.suggestedProfitRupees)} profit, keeping the filed numbers beside them.`,
+        did: didText,
         verify: `Confirm with the filed balance sheet whether FY ${mistake.financialYear} (${mistake.filingId}) was meant to be in ${mistake.suggestedUnit}.`,
         filingIds: [mistake.filingId],
         financialYears: [mistake.financialYear],
