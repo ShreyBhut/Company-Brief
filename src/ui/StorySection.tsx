@@ -56,11 +56,11 @@ export function StorySection({ story }: StorySectionProps) {
         >
           <div className="grid grid-cols-3 divide-x divide-line lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
             {headlines.latestRevenue ? (
-              <div className="pr-2.5 lg:pr-0 lg:pb-6">
+              <div className="pr-2 lg:pr-0 lg:pb-6">
                 <div className="text-[12px] text-muted sm:text-[14px]">
                   Latest revenue
                 </div>
-                <div className="tabular-nums mt-1 text-[21px] leading-none font-semibold tracking-[-0.025em] text-ink sm:mt-1.5 sm:text-[42px]">
+                <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
                   {headlines.latestRevenue.amountDisplay}
                 </div>
                 <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
@@ -75,12 +75,12 @@ export function StorySection({ story }: StorySectionProps) {
             ) : null}
 
             {headlines.latestProfit ? (
-              <div className="px-2.5 lg:px-0 lg:py-6">
+              <div className="px-2 lg:px-0 lg:py-6">
                 <div className="text-[12px] text-muted sm:text-[14px]">
                   Latest profit
                 </div>
                 <div
-                  className={`tabular-nums mt-1 text-[21px] leading-none font-semibold tracking-[-0.025em] sm:mt-1.5 sm:text-[42px] ${
+                  className={`tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px] ${
                     headlines.latestProfit.isLoss ? 'text-loss' : 'text-profit'
                   }`}
                 >
@@ -92,11 +92,11 @@ export function StorySection({ story }: StorySectionProps) {
               </div>
             ) : null}
 
-            <div className="pl-2.5 lg:pt-6 lg:pl-0">
+            <div className="pl-2 lg:pt-6 lg:pl-0">
               <div className="text-[12px] text-muted sm:text-[14px]">
                 Revenue growth
               </div>
-              <div className="tabular-nums mt-1 text-[21px] leading-none font-semibold tracking-[-0.025em] text-ink sm:mt-1.5 sm:text-[42px]">
+              <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
                 {headlines.growthSinceFirstFullYear.multipleDisplay ?? '—'}
               </div>
               <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
