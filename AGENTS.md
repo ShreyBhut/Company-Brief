@@ -60,9 +60,8 @@ Pipeline: file text → parse → normalize → checks → buildStory(view, toda
 - `save-chats` = copy this project's Antigravity transcripts into `ai-chats/`
 
 ## Git
-- Start every phase from an up-to-date `main`. If the previous pull request is not merged, stop and tell Shrey.
-- One branch per phase, such as `phase-1-data-engine`. After the first commit, never commit directly to `main`.
-- Commit after each small working step with Conventional Commits (`feat`, `fix`, `test`, `refactor`, `style`, `docs`, `chore`, `ci`), one logical change each. Push after every commit. Never save it all for one commit at the end.
+- Work directly on an up-to-date `main` (no feature branches or pull requests).
+- Commit after each small working step with Conventional Commits (`feat`, `fix`, `test`, `refactor`, `style`, `docs`, `chore`, `ci`), one logical change each. Push to `main` after every commit. Never save it all for one commit at the end.
 - `npm run check` passes before every commit (once it exists).
 - Stage files by name and read `git diff --staged` before committing.
 - Never force-push, rewrite history, change commit dates, or commit secrets, `node_modules`, `dist` or the assignment text.
@@ -71,5 +70,5 @@ Pipeline: file text → parse → normalize → checks → buildStory(view, toda
 1. `npm run check` and `npm run build` pass, and `npm run e2e` once it exists.
 2. `docs/notes/phase-N.md` says in plain English what was built and why, and points to the 10 to 20 lines most worth understanding.
 3. Run `npm run save-chats`. Search the copies for tokens and keys; if you find one, stop and tell Shrey. Commit `ai-chats/`.
-4. Everything is pushed and a pull request is open: what changed, how to test it, and phone and laptop screenshots if the UI changed. Do not merge it.
+4. Everything is pushed to `main` (include phone and laptop screenshots in the report if the UI changed).
 5. End with: what Shrey should test by hand, anything you are unsure of, and anything you did not do.
