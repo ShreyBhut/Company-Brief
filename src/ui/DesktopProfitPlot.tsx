@@ -47,7 +47,7 @@ function ProfitColumnCell({
   col: ChartYearColumn
   zeroFromTopPct: number
   zeroFromBottomPct: number
-  onSelectFiling?: (filingId: string) => void
+  onSelectFiling?: (filingId: string, filingIndex?: number) => void
 }) {
   const bar = col.profit
   if (col.status !== 'valid' || !col.filingId) {
@@ -104,7 +104,9 @@ function ProfitColumnCell({
       <button
         type="button"
         aria-label={bar.ariaLabel}
-        onClick={() => onSelectFiling?.(col.filingId as string)}
+        onClick={() =>
+          onSelectFiling?.(col.filingId as string, col.filingIndex ?? undefined)
+        }
         className="group relative block h-full w-full cursor-pointer rounded-[4px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <div className="absolute inset-x-0 top-[40px] h-[148px]">
@@ -135,7 +137,7 @@ export function DesktopProfitPlot({
 }: {
   years: ChartYearColumn[]
   scale: ChartScale
-  onSelectFiling?: (filingId: string) => void
+  onSelectFiling?: (filingId: string, filingIndex?: number) => void
 }) {
   const columnTemplate = `4.5rem repeat(${years.length}, minmax(5.75rem, 1fr))`
   const zeroFromBottomPct = 100 - scale.zeroFromTopPct

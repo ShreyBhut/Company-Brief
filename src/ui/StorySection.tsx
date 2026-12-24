@@ -2,9 +2,16 @@ import type { CompanyStory, Finding } from '../domain/index.ts'
 
 type StorySectionProps = {
   story: CompanyStory
+  onJumpToFinding?: (findingId: string) => void
 }
 
-function CheckList({ findings }: { findings: Finding[] }) {
+function CheckList({
+  findings,
+  onJumpToFinding,
+}: {
+  findings: Finding[]
+  onJumpToFinding?: (findingId: string) => void
+}) {
   if (findings.length === 0) return null
 
   return (
@@ -17,16 +24,29 @@ function CheckList({ findings }: { findings: Finding[] }) {
           ? '1 thing to check'
           : `${findings.length} things to check`}
       </h3>
-      <ul className="mt-2 space-y-2 text-[14px] leading-snug text-warning-ink sm:text-[15px]">
+      <ul className="mt-2 space-y-1.5 text-[14px] leading-snug text-warning-ink sm:text-[15px]">
         {findings.map((finding) => (
-          <li key={`${finding.kind}-${finding.title}`}>{finding.title}</li>
+          <li key={finding.id}>
+            <a
+              href={`#${finding.id}`}
+              onClick={(event) => {
+                if (onJumpToFinding) {
+                  event.preventDefault()
+                  onJumpToFinding(finding.id)
+                }
+              }}
+              className="inline-flex min-h-7 items-center underline decoration-warning/45 underline-offset-4 transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {finding.title}
+            </a>
+          </li>
         ))}
       </ul>
     </div>
   )
 }
 
-export function StorySection({ story }: StorySectionProps) {
+export function StorySection({ story, onJumpToFinding }: StorySectionProps) {
   const { headlines, findingsByGroup, storyHeadline, storySentences } = story
   const checkFindings = findingsByGroup.check
 
@@ -105,7 +125,10 @@ export function StorySection({ story }: StorySectionProps) {
 
         {checkFindings.length > 0 ? (
           <div className="lg:col-start-1 lg:row-start-2">
-            <CheckList findings={checkFindings} />
+            <CheckList
+              findings={checkFindings}
+              onJumpToFinding={onJumpToFinding}
+            />
           </div>
         ) : null}
       </div>

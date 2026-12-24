@@ -1,13 +1,123 @@
-import type { FinancialChartsModel } from '../domain/index.ts'
+import type { ChartYearColumn, FinancialChartsModel } from '../domain/index.ts'
 import { DesktopProfitPlot } from './DesktopProfitPlot.tsx'
 import { DesktopRevenuePlot } from './DesktopRevenuePlot.tsx'
 
 type DesktopChartsProps = {
   model: FinancialChartsModel
-  onSelectFiling?: (filingId: string) => void
+  onSelectFiling?: (filingId: string, filingIndex?: number) => void
+  onJumpToFinding?: (findingId: string) => void
 }
 
-export function DesktopCharts({ model, onSelectFiling }: DesktopChartsProps) {
+function FindingMarkerLink({
+  findingId,
+  label,
+  tone = 'muted',
+  onJumpToFinding,
+}: {
+  findingId: string
+  label: string
+  tone?: 'muted' | 'warning'
+  onJumpToFinding?: (findingId: string) => void
+}) {
+  const colorClass =
+    tone === 'warning'
+      ? 'text-warning-ink decoration-warning/50 hover:decoration-warning'
+      : 'text-accent decoration-accent/45 hover:decoration-accent'
+
+  return (
+    <a
+      href={`#${findingId}`}
+      onClick={(event) => {
+        if (onJumpToFinding) {
+          event.preventDefault()
+          onJumpToFinding(findingId)
+        }
+      }}
+      className={`mt-0.5 inline-block text-[11px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
+    >
+      {label}
+    </a>
+  )
+}
+
+function DesktopYearFooter({
+  col,
+  onJumpToFinding,
+}: {
+  col: ChartYearColumn
+  onJumpToFinding?: (findingId: string) => void
+}) {
+  const { findingMarkers } = col
+  return (
+    <div className="px-1 text-center text-[13px] font-medium text-ink">
+      <div className="tabular-nums">{col.financialYear}</div>
+      {col.isRevised ? (
+        findingMarkers.revisedId ? (
+          <div>
+            <FindingMarkerLink
+              findingId={findingMarkers.revisedId}
+              label="Revised"
+              onJumpToFinding={onJumpToFinding}
+            />
+          </div>
+        ) : (
+          <div className="mt-0.5 text-[11px] font-medium text-muted">
+            Revised
+          </div>
+        )
+      ) : null}
+
+      {col.status === 'no_accounts' ? (
+        findingMarkers.missingAccountsId ? (
+          <div>
+            <FindingMarkerLink
+              findingId={findingMarkers.missingAccountsId}
+              label="No accounts"
+              tone="warning"
+              onJumpToFinding={onJumpToFinding}
+            />
+          </div>
+        ) : (
+          <div className="mt-0.5 text-[11px] text-muted">No accounts</div>
+        )
+      ) : null}
+
+      {col.status === 'unreadable_figures' ? (
+        findingMarkers.unreadableId ? (
+          <div>
+            <FindingMarkerLink
+              findingId={findingMarkers.unreadableId}
+              label="Check figures"
+              tone="warning"
+              onJumpToFinding={onJumpToFinding}
+            />
+          </div>
+        ) : (
+          <div className="mt-0.5 text-[11px] text-warning-ink">
+            Check figures
+          </div>
+        )
+      ) : null}
+
+      {findingMarkers.unitMistakeId ? (
+        <div>
+          <FindingMarkerLink
+            findingId={findingMarkers.unitMistakeId}
+            label={col.isLikelyAdjusted ? 'Likely unit' : 'Check unit'}
+            tone="warning"
+            onJumpToFinding={onJumpToFinding}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+export function DesktopCharts({
+  model,
+  onSelectFiling,
+  onJumpToFinding,
+}: DesktopChartsProps) {
   const columnTemplate = `4.5rem repeat(${model.years.length}, minmax(5.75rem, 1fr))`
 
   return (
@@ -34,27 +144,11 @@ export function DesktopCharts({ model, onSelectFiling }: DesktopChartsProps) {
           >
             <div className="pr-2 text-[12px] font-medium text-muted">FY</div>
             {model.years.map((col) => (
-              <div
+              <DesktopYearFooter
                 key={col.financialYear}
-                className="px-1 text-center text-[13px] font-medium text-ink"
-              >
-                <div className="tabular-nums">{col.financialYear}</div>
-                {col.isRevised ? (
-                  <div className="mt-0.5 text-[11px] font-medium text-muted">
-                    Revised
-                  </div>
-                ) : null}
-                {col.status === 'no_accounts' ? (
-                  <div className="mt-0.5 text-[11px] text-muted">
-                    No accounts
-                  </div>
-                ) : null}
-                {col.status === 'unreadable_figures' ? (
-                  <div className="mt-0.5 text-[11px] text-warning-ink">
-                    Check figures
-                  </div>
-                ) : null}
-              </div>
+                col={col}
+                onJumpToFinding={onJumpToFinding}
+              />
             ))}
           </div>
         </div>

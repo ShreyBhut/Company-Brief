@@ -14,7 +14,8 @@ type ChartsSectionProps = {
   story: CompanyStory
   view: StoryView
   onChangeView: (nextView: StoryView) => void
-  onSelectFiling?: (filingId: string) => void
+  onSelectFiling?: (filingId: string, filingIndex?: number) => void
+  onJumpToFinding?: (findingId: string) => void
 }
 
 export function ChartsSection({
@@ -22,9 +23,10 @@ export function ChartsSection({
   view,
   onChangeView,
   onSelectFiling,
+  onJumpToFinding,
 }: ChartsSectionProps) {
   const [showTable, setShowTable] = useState(false)
-  const model = buildChartModel(story.years)
+  const model = buildChartModel(story.years, story.findings)
 
   return (
     <section
@@ -89,11 +91,24 @@ export function ChartsSection({
         ) : (
           <div className="mt-6">
             {showTable ? (
-              <ChartsTable model={model} view={view} />
+              <ChartsTable
+                model={model}
+                view={view}
+                onSelectFiling={onSelectFiling}
+                onJumpToFinding={onJumpToFinding}
+              />
             ) : (
               <>
-                <DesktopCharts model={model} onSelectFiling={onSelectFiling} />
-                <MobileCharts model={model} onSelectFiling={onSelectFiling} />
+                <DesktopCharts
+                  model={model}
+                  onSelectFiling={onSelectFiling}
+                  onJumpToFinding={onJumpToFinding}
+                />
+                <MobileCharts
+                  model={model}
+                  onSelectFiling={onSelectFiling}
+                  onJumpToFinding={onJumpToFinding}
+                />
               </>
             )}
           </div>

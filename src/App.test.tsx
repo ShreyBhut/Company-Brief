@@ -46,9 +46,12 @@ describe('App', () => {
     expect(within(headlines).getByText('Revenue growth')).toBeInTheDocument()
 
     expect(screen.getByText('4 things to check')).toBeInTheDocument()
+    const checkList = screen.getByLabelText('Things to check')
     expect(
-      screen.getByText('Probable unit mistake in FY 2023-24'),
-    ).toBeInTheDocument()
+      within(checkList).getByRole('link', {
+        name: 'Probable unit mistake in FY 2023-24',
+      }),
+    ).toHaveAttribute('href', '#finding-unit_mistake-2023-24')
 
     expect(
       screen.getByRole('heading', { name: 'Revenue and profit' }),
@@ -65,10 +68,135 @@ describe('App', () => {
         'Made-up data. A take-home project, not an official FileSure record.',
       ),
     ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: 'Download cleaned data and findings (JSON)',
+      }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Source code' })).toHaveAttribute(
       'href',
       'https://github.com/ShreyBhut/Company-Brief',
     )
+  })
+
+  it('renders the year-by-year ledger, three finding groups, auto-expands linked findings, and opens the filing viewer', async () => {
+    const user = userEvent.setup()
+
+    const origShowModal = HTMLDialogElement.prototype.showModal
+    const origClose = HTMLDialogElement.prototype.close
+    const origScrollIntoView = Element.prototype.scrollIntoView
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+    Element.prototype.scrollIntoView = function () {}
+
+    try {
+      render(<App />)
+
+      const ledger = screen.getByLabelText('Year by year')
+      expect(within(ledger).getByText('FY 2016-17')).toBeInTheDocument()
+      expect(within(ledger).getByText('FY 2020-21')).toBeInTheDocument()
+      expect(within(ledger).getByText('FY 2024-25')).toBeInTheDocument()
+      expect(
+        within(ledger).queryByRole('button', { name: 'View filing' }),
+      ).not.toBeInTheDocument()
+      expect(
+        within(ledger).getByRole('link', { name: 'No accounts in this file' }),
+      ).toHaveAttribute('href', '#finding-missing_accounts-2020-21')
+
+      // Findings in 3 groups: Please check open, Handled for you & Good to know collapsed
+      const findingsSection = screen.getByLabelText('What we found in the data')
+      expect(
+        within(findingsSection).getByRole('heading', {
+          name: 'Please check (4)',
+        }),
+      ).toBeInTheDocument()
+      expect(
+        within(findingsSection).getByRole('heading', {
+          name: 'Handled for you (4)',
+        }),
+      ).toBeInTheDocument()
+      expect(
+        within(findingsSection).getByRole('heading', {
+          name: 'Good to know (2)',
+        }),
+      ).toBeInTheDocument()
+
+      const revisedDetails = findingsSection.querySelector(
+        '#finding-revised_accounts-2021-22',
+      )
+      expect(revisedDetails).not.toHaveAttribute('open')
+
+      // Clicking ledger marker auto-expands the collapsed finding
+      const revisedMarker = within(ledger).getByRole('link', {
+        name: 'Revised',
+      })
+      await user.click(revisedMarker)
+      expect(revisedDetails).toHaveAttribute('open')
+
+      // Event link opens filing viewer with plain labels & exact filed values
+      const directorButton = within(ledger).getByRole('button', {
+        name: 'Arvind Rao left',
+      })
+      await user.click(directorButton)
+
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).getByText('Filed on')).toBeInTheDocument()
+      expect(within(dialog).getByText('2020-12-02')).toBeInTheDocument()
+      expect(within(dialog).getByText('Director')).toBeInTheDocument()
+      expect(within(dialog).getByText('Arvind Rao')).toBeInTheDocument()
+
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Close filing viewer' }),
+      )
+      expect(dialog).not.toHaveAttribute('open')
+      expect(directorButton).toHaveFocus()
+    } finally {
+      HTMLDialogElement.prototype.showModal = origShowModal
+      HTMLDialogElement.prototype.close = origClose
+      Element.prototype.scrollIntoView = origScrollIntoView
+    }
+  })
+
+  it('downloads the cleaned JSON reflecting the active view with filed values kept', async () => {
+    const user = userEvent.setup()
+    const capturedBlobs: Blob[] = []
+
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(
+      (obj: Blob | MediaSource) => {
+        if (obj instanceof Blob) capturedBlobs.push(obj)
+        return 'blob:mock-cleaned'
+      },
+    )
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    render(<App />)
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Download cleaned data and findings (JSON)',
+      }),
+    )
+
+    expect(capturedBlobs).toHaveLength(1)
+    const parsed = JSON.parse(await (capturedBlobs[0] as Blob).text()) as {
+      view: string
+      years: Array<{
+        financial_year: string
+        accounts: Record<string, unknown> | null
+      }>
+    }
+    expect(parsed.view).toBe('likely')
+    const fy2023 = parsed.years.find((y) => y.financial_year === '2023-24')
+    expect(fy2023?.accounts).toMatchObject({
+      is_likely_adjusted: true,
+      revenue_display: '₹8.91 Cr',
+      filed_revenue_display: '₹8.91 L',
+    })
   })
 
   it('switches the whole page between Likely reading and As filed and toggles the data table', async () => {
@@ -81,7 +209,10 @@ describe('App', () => {
     expect(filedRadio).not.toBeChecked()
 
     expect(
-      screen.getByText('+26% vs FY 2023-24 (likely figure)'),
+      screen.getAllByText('+26% vs FY 2023-24 (likely figure)').length,
+    ).toBeGreaterThan(0)
+    expect(
+      screen.getByText('Not compared: FY 2016-17 was a part year'),
     ).toBeInTheDocument()
     expect(screen.getAllByText('likely, filed ₹8.91 L').length).toBeGreaterThan(
       0,
@@ -106,6 +237,19 @@ describe('App', () => {
     expect(
       screen.queryByText('+26% vs FY 2023-24 (likely figure)'),
     ).not.toBeInTheDocument()
+    const unitFindingAsFiled = screen
+      .getByLabelText('What we found in the data')
+      .querySelector('#finding-unit_mistake-2023-24')
+    expect(unitFindingAsFiled?.textContent).toContain(
+      'Showing the filed values (₹8.91 L revenue and ₹77,000 profit)',
+    )
+    expect(unitFindingAsFiled?.textContent).not.toContain('₹8.91 Cr')
+    expect(unitFindingAsFiled?.textContent).not.toContain('₹77 L')
+    expect(
+      within(screen.getByLabelText('Year by year'))
+        .getByText('FY 2023-24')
+        .closest('li')?.textContent,
+    ).toContain('₹8.91 L')
     expect(screen.getAllByText('check unit').length).toBeGreaterThan(0)
     expect(
       screen.getAllByRole('button', {

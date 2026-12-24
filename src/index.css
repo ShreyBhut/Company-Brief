@@ -47,6 +47,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+:target {
+  scroll-margin-top: 1.5rem;
+  background-color: color-mix(
+    in srgb,
+    var(--color-warning-bg) 55%,
+    transparent
+  );
+}
+
+dialog::backdrop {
+  background-color: rgb(20 33 61 / 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
