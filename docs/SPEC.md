@@ -125,14 +125,14 @@ Then three figures: latest revenue with its change (naming the compared year, an
 **Filing viewer.** A `<dialog>`: side panel on laptop, bottom sheet on phone. Fields as filed, then converted values. Esc and backdrop close it, and focus returns to what opened it.
 
 ## 8. Look
-First open https://filesure.in in the browser and note its colours, type and spacing, so the page looks at home there. Do not copy the logo or content. If that is not possible, use:
+Design our own calm, confident look, like a well-made annual report — do not imitate filesure.in. The story is the main thing, in large readable type, followed by the three headline figures, then what to check. Use spacing, type size and thin rules to show what matters, not boxes everywhere. Starting palette (adjust only while keeping WCAG AA contrast accessible):
 - ink `#14213D`, muted `#5B6475`, surface `#FFFFFF`, wash `#F5F7FA`, line `#E3E8EF`
 - accent `#1F4FD8`, profit `#12805C`, loss `#B42318`, warning `#B54708` on `#FFFAEB`
 - Inter, self-hosted; `tabular-nums` for figures; story sentences 20 to 24px on laptop
 
 The one memorable idea is the **year column**: the charts and the ledger are organised around the same years, so a gap or a doubtful year is impossible to miss. Keep everything else quiet.
 - 4px spacing scale, one corner radius, thin rules instead of shadows, content width about 1040px, text left aligned
-- No gradients, no grid of identical rounded cards, no all-caps labels above headings, no emoji, no scroll-in animations
+- No gradients, no grid of identical rounded cards, no generic dashboard cards, no all-caps labels above headings, no emoji, no scroll-in animations
 - Body text at least 16px on phones, tap targets at least 44px, no sideways scroll at 360px
 - Light theme only; subtle motion only in response to the reader; none under `prefers-reduced-motion`
 - Plain words for a business owner. Explain an accounting term where it first appears. Never accuse the company of anything.
