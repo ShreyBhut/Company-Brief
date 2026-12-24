@@ -14,6 +14,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
     "e2e": "playwright test",
     "report": "node scripts/report.ts",
+    "generate:examples": "node scripts/generate-examples.ts",
     "save-chats": "node scripts/save-ai-chats.mjs"
   },
   "dependencies": {

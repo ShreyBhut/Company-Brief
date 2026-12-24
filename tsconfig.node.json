@@ -24,6 +24,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
-    "scripts/report.ts"
+    "scripts/report.ts",
+    "scripts/generate-examples.ts"
   ]
 }
