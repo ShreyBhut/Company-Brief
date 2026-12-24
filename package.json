@@ -12,7 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
-    "e2e": "node -e \"console.log('e2e placeholder: Playwright tests start in Phase 2')\"",
+    "e2e": "playwright test",
     "report": "node scripts/report.ts",
     "save-chats": "node scripts/save-ai-chats.mjs"
   },
