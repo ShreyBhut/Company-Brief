@@ -184,15 +184,18 @@ export function buildStory(
     company: context.company,
     totalFilings: context.filings.length,
     incorporationDate: context.incorporation?.filed ?? null,
+    isPartFirstYear: skipFirst,
     firstFullYear: firstFull
       ? {
           fy: firstFull.fy,
+          revenueRupees: firstFull.revenueRupees,
           revenueDisplay: formatRupees(firstFull.revenueRupees),
         }
       : null,
     latestAccounts: latestResolved
       ? {
           fy: latestResolved.fy,
+          revenueRupees: latestResolved.revenueRupees,
           revenueDisplay: formatRupees(latestResolved.revenueRupees),
         }
       : null,

@@ -219,6 +219,63 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(allotmentEvent?.summary).toContain('₹45 L')
     expect(allotmentEvent?.summary).not.toMatch(/bought|investor|buyer/i)
   })
+
+  it('builds SPEC section 7C story sentences naming growth, first full year, and specific check problems', () => {
+    const story = buildSampleStory('likely')
+    expect(story.storySentences[1]).toBe(
+      'Revenue grew from ₹96.4 L in FY 2017-18, its first full year, to ₹11.25 Cr in FY 2024-25.',
+    )
+
+    const lastSentence = story.storySentences[story.storySentences.length - 1]
+    expect(lastSentence).toContain('Before relying on this:')
+    expect(lastSentence).toContain("one year's unit looks wrong")
+    expect(lastSentence).toContain("one loan's dates do not add up")
+    expect(lastSentence).toContain('FY 2020-21 has no accounts')
+  })
+
+  it('uses "fell" in the revenue sentence when revenue decreased', () => {
+    const payload = {
+      company: 'Shrinking Sales Co',
+      filings: [
+        {
+          id: 'I1',
+          form: 'Incorporation',
+          filed: '2020-04-01',
+          financial_year: null,
+          directors: ['Asha'],
+          capital_inr: 100000,
+        },
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2021-10-15',
+          financial_year: '2020-21',
+          unit: 'lakhs',
+          revenue: 90,
+          profit: 10,
+        },
+        {
+          id: 'A2',
+          form: 'Accounts',
+          filed: '2022-10-15',
+          financial_year: '2021-22',
+          unit: 'lakhs',
+          revenue: 45,
+          profit: 2,
+        },
+      ],
+    }
+
+    const res = analyzeFilings(JSON.stringify(payload), 'likely', FIXED_TODAY)
+    expect(res.ok).toBe(true)
+    if (!res.ok) throw new Error(res.error.message)
+
+    expect(
+      res.story.storySentences.some((s) =>
+        s.startsWith('Revenue fell from ₹90 L in FY 2020-21'),
+      ),
+    ).toBe(true)
+  })
 })
 
 describe('story edge cases', () => {
