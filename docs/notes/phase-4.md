@@ -1,0 +1,22 @@
+# Phase 4 notes: ledger, findings, filing viewer, and cleaned export
+
+## What was built and why
+
+Phase 4 implements SPEC §7 parts E, F, the native `<dialog>` filing viewer, and the cleaned JSON download in G, keeping the calm annual-report style with ruled rows and plain language:
+
+- **Deterministic finding IDs & view-matched findings** ([checks/index.ts](../../src/domain/checks/index.ts), [checks/unit-mistake.ts](../../src/domain/checks/unit-mistake.ts), [story-metrics.ts](../../src/domain/story-metrics.ts), [story.ts](../../src/domain/story.ts)):
+  - Every `Finding` receives a unique, anchor-safe `id` (`finding-<kind>-<fy>`).
+  - Comparisons against a part first year (e.g., `FY 2017-18` vs. `FY 2016-17`) suppress percentage changes and read `Not compared: FY 2016-17 was a part year` while keeping plain-English profit transitions such as `moved from loss to profit`.
+  - Comparisons involving a likely-adjusted figure (e.g., `FY 2024-25` vs. `FY 2023-24`) carry `usesLikelyValue` and label `(likely figure)` wherever shown.
+  - The unit-mistake finding adapts its `"What we did"` sentence to the active view so `"As filed"` shows `₹8.91 L` / `₹77,000` and `"not comparable"` without implying crore figures are on screen.
+- **Cleaned JSON export** ([export.ts](../../src/domain/export.ts), [Footer.tsx](../../src/ui/Footer.tsx), [download.ts](../../src/ui/download.ts)): Exports the normalized dataset, year-by-year figures, findings, and invalid records, explicitly recording the active `view` and keeping filed values beside every likely value.
+- **Year-by-year ledger** ([LedgerSection.tsx](../../src/ui/LedgerSection.tsx), [LedgerRow.tsx](../../src/ui/LedgerRow.tsx), [LedgerRowParts.tsx](../../src/ui/LedgerRowParts.tsx)): Ruled rows for every financial year including empty gaps (`FY 2020-21`). Each event, accounts, earlier-accounts, and annual-return line is itself the button that opens its filing (no repeated `"View filing"` buttons), and year markers jump directly to their findings.
+- **Findings in three groups** ([FindingsSection.tsx](../../src/ui/FindingsSection.tsx), [FindingRow.tsx](../../src/ui/FindingRow.tsx)): Shows `Please check` in full and renders `Handled for you` and `Good to know` as collapsible one-line `<details>` rows that open automatically when linked to. Findings covering many filings (4+) render compact links labelled by year; missing-filing findings link straight to their ledger year(s).
+- **Connected charts & check list** ([StorySection.tsx](../../src/ui/StorySection.tsx), [DesktopCharts.tsx](../../src/ui/DesktopCharts.tsx), [MobileChartRow.tsx](../../src/ui/MobileChartRow.tsx), [ChartsTable.tsx](../../src/ui/ChartsTable.tsx)): Links every item in `"4 things to check"` and every chart/table marker to its finding, and opens the filing viewer when any chart bar is clicked, tapped, or activated with `Enter`.
+- **Native `<dialog>` filing viewer** ([FilingViewerDialog.tsx](../../src/ui/FilingViewerDialog.tsx), [filingViewerRows.ts](../../src/ui/filingViewerRows.ts)): Side panel on laptop and bottom sheet on phone, using plain field labels (`Filing ID`, `Filed on`, `Unit`, `Revenue`, `Profit`) with values printed verbatim as filed, followed by converted values and related finding links. Closes via Close button, `Esc`, or backdrop click and returns focus to the triggering element.
+- **Unit and Playwright E2E coverage** ([story.test.ts](../../src/domain/story.test.ts), [export.test.ts](../../src/domain/export.test.ts), [App.test.tsx](../../src/App.test.tsx), [phase4.spec.ts](../../e2e/phase4.spec.ts)): Covers part-year suppression, likely-figure labels, view-matched findings, keyboard opening/closing and focus return, backdrop click, auto-expanding links, cleaned JSON download, zero horizontal overflow, and zero serious/critical `@axe-core/playwright` violations at `360px` and `1440px`.
+
+## Most worth reading (10–20 lines)
+
+1. Auto-expand and focus jump to findings — [src/App.tsx](../../src/App.tsx) (lines 73–94): uses `flushSync` before scrolling and focusing so a collapsed `<details>` row in `Handled for you` or `Good to know` opens immediately when jumped to from the charts, ledger, or filing viewer.
+2. Part-year revenue comparison rule — [src/domain/story-metrics.ts](../../src/domain/story-metrics.ts) (lines 80–110): suppresses percentage change when comparing against a part first year while keeping word-based transitions (`moved from loss to profit`) intact and tagging comparisons that depend on a likely-adjusted figure.
