@@ -24,7 +24,12 @@ export type {
 export { formatDisplayDate, formatMonthYear } from './dates.ts'
 export { formatPercent, formatRupees, formatSignedRupees } from './money.ts'
 export { normalizeFilings } from './normalize.ts'
-export { parseFilings } from './parse.ts'
+export {
+  MAX_FILE_BYTES,
+  checkFileSize,
+  formatFileSize,
+  parseFilings,
+} from './parse.ts'
 export { runChecks } from './checks/index.ts'
 export type * from './types.ts'
 

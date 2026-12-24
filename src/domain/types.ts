@@ -113,6 +113,12 @@ export type ParseError =
   | { kind: 'empty'; message: string }
   | { kind: 'invalid_json'; message: string }
   | { kind: 'invalid_shape'; message: string }
+  | {
+      kind: 'too_large'
+      message: string
+      byteLength: number
+      limitBytes: number
+    }
 
 export type ParseSuccess = {
   ok: true

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import sampleRaw from '../data/filings.json?raw'
-import { parseFilings } from './parse.ts'
+import {
+  MAX_FILE_BYTES,
+  checkFileSize,
+  formatFileSize,
+  parseFilings,
+} from './parse.ts'
 import type { ParseFailure, ParseResult, ParseSuccess } from './types.ts'
 
 function requireSuccess(result: ParseResult): ParseSuccess {
@@ -115,6 +120,34 @@ describe('parseFilings record-by-record validation traps', () => {
         expect.stringContaining('profit'),
       ],
     })
+  })
+
+  it('refuses input larger than 5 MB with the actual size and limit', () => {
+    expect(checkFileSize(MAX_FILE_BYTES)).toBeNull()
+    const slightlyOver = checkFileSize(MAX_FILE_BYTES + 1)
+    expect(slightlyOver).toMatchObject({
+      kind: 'too_large',
+      byteLength: MAX_FILE_BYTES + 1,
+      limitBytes: MAX_FILE_BYTES,
+    })
+    expect(slightlyOver?.message).toContain('5 MB')
+    expect(slightlyOver?.message).toContain('bytes')
+
+    const bigText = ' '.repeat(MAX_FILE_BYTES + 1024)
+    const result = requireFailure(parseFilings(bigText))
+    expect(result.error.kind).toBe('too_large')
+    expect(result.error.message).toContain('5 MB')
+    expect(formatFileSize(5.4 * 1024 * 1024)).toBe('5.4 MB')
+  })
+
+  it('strips a leading UTF-8 BOM only while parsing', () => {
+    const withBom = `\uFEFF${JSON.stringify({
+      company: 'BOM Co',
+      filings: [],
+    })}`
+    const result = requireSuccess(parseFilings(withBom))
+    expect(result.company).toBe('BOM Co')
+    expect(result.filings).toHaveLength(0)
   })
 
   it('preserves unknown forms as Other filing with raw reference', () => {

@@ -12,9 +12,39 @@ import {
 import type {
   InvalidFiling,
   ParsedFiling,
+  ParseError,
   ParseResult,
   RawRecord,
 } from './types.ts'
+
+export const MAX_FILE_BYTES = 5 * 1024 * 1024
+
+export function formatFileSize(bytes: number): string {
+  const mb = bytes / (1024 * 1024)
+  if (mb >= 1) {
+    if (bytes > MAX_FILE_BYTES && mb < 5.05) {
+      return `${mb.toFixed(2)} MB (${bytes.toLocaleString('en-IN')} bytes)`
+    }
+    return `${mb.toFixed(1).replace(/\.0$/, '')} MB`
+  }
+  const kb = bytes / 1024
+  if (kb >= 1) {
+    return `${kb.toFixed(1).replace(/\.0$/, '')} KB`
+  }
+  return `${bytes.toLocaleString('en-IN')} bytes`
+}
+
+export function checkFileSize(byteLength: number): ParseError | null {
+  if (byteLength <= MAX_FILE_BYTES) return null
+  const limitLabel = formatFileSize(MAX_FILE_BYTES)
+  const sizeLabel = formatFileSize(byteLength)
+  return {
+    kind: 'too_large',
+    byteLength,
+    limitBytes: MAX_FILE_BYTES,
+    message: `This file is ${sizeLabel}. The limit is ${limitLabel}.`,
+  }
+}
 
 function asRawRecord(item: unknown): RawRecord | null {
   if (typeof item !== 'object' || item === null || Array.isArray(item)) {
@@ -111,7 +141,14 @@ function parseSingleFiling(
 }
 
 export function parseFilings(rawText: string): ParseResult {
-  if (rawText.trim().length === 0) {
+  const byteLength = new TextEncoder().encode(rawText).byteLength
+  const sizeError = checkFileSize(byteLength)
+  if (sizeError) {
+    return { ok: false, error: sizeError }
+  }
+
+  const text = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText
+  if (text.trim().length === 0) {
     return {
       ok: false,
       error: { kind: 'empty', message: 'This file is empty' },
@@ -120,7 +157,7 @@ export function parseFilings(rawText: string): ParseResult {
 
   let decoded: unknown
   try {
-    decoded = JSON.parse(rawText)
+    decoded = JSON.parse(text)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid JSON'
     return {
