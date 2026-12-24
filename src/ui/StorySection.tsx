@@ -64,12 +64,7 @@ export function StorySection({ story }: StorySectionProps) {
                   {headlines.latestRevenue.amountDisplay}
                 </div>
                 <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
-                  {headlines.latestRevenue.comparedToFy
-                    ? `${headlines.latestRevenue.changeDisplay} vs FY ${headlines.latestRevenue.comparedToFy}`
-                    : `FY ${headlines.latestRevenue.fy}`}
-                  {headlines.latestRevenue.usesLikelyValue
-                    ? ' (likely figure)'
-                    : ''}
+                  {headlines.latestRevenue.changeNote}
                 </div>
               </div>
             ) : null}
