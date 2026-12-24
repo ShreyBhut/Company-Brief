@@ -17,7 +17,7 @@ import {
   resolveFigures,
   type ResolvedAccountsFigures,
 } from './story-metrics.ts'
-import { buildStorySentences } from './story-narrative.ts'
+import { buildStoryNarrative } from './story-narrative.ts'
 import type {
   CompanyStory,
   YearAccountsView,
@@ -180,8 +180,7 @@ export function buildStory(
     .filter((r) => r.profitRupees < 0)
     .map((r) => r.fy)
 
-  const storySentences = buildStorySentences({
-    company: context.company,
+  const narrative = buildStoryNarrative({
     totalFilings: context.filings.length,
     incorporationDate: context.incorporation?.filed ?? null,
     isPartFirstYear: skipFirst,
@@ -204,7 +203,6 @@ export function buildStory(
     shareAllotments,
     loansCount: loans.registrations.length,
     totalLoansInr: loans.registrations.reduce((s, r) => s + r.amountInr, 0),
-    checkFindings: findingsByGroup.check,
   })
 
   return {
@@ -227,7 +225,8 @@ export function buildStory(
     shareAllotments,
     findings,
     findingsByGroup,
-    storySentences,
+    storyHeadline: narrative.headline,
+    storySentences: narrative.sentences,
     filings: context.filings,
   }
 }

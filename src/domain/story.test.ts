@@ -220,20 +220,20 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(allotmentEvent?.summary).not.toMatch(/bought|investor|buyer/i)
   })
 
-  it('builds SPEC section 7C story sentences naming growth, first full year, and specific check problems', () => {
+  it('builds SPEC section 7C headline and story sentences without repeating the full company name', () => {
     const story = buildSampleStory('likely')
-    expect(story.storySentences[1]).toBe(
-      'Revenue grew from ₹96.4 L in FY 2017-18, its first full year, to ₹11.25 Cr in FY 2024-25.',
-    )
-
-    const lastSentence = story.storySentences[story.storySentences.length - 1]
-    expect(lastSentence).toContain('Before relying on this:')
-    expect(lastSentence).toContain("one year's unit looks wrong")
-    expect(lastSentence).toContain("one loan's dates do not add up")
-    expect(lastSentence).toContain('FY 2020-21 has no accounts')
+    expect(story.storyHeadline).toBe('Revenue grew from ₹96.4 L to ₹11.25 Cr')
+    expect(story.storySentences).toEqual([
+      'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
+      'It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file.',
+      'It raised ₹45 L by allotting shares and registered ₹1.2 Cr in loans.',
+    ])
+    for (const sentence of [story.storyHeadline, ...story.storySentences]) {
+      expect(sentence).not.toContain('Tarangini Packaging Private Limited')
+    }
   })
 
-  it('uses "fell" in the revenue sentence when revenue decreased', () => {
+  it('uses "fell" in the headline when revenue decreased', () => {
     const payload = {
       company: 'Shrinking Sales Co',
       filings: [
@@ -270,11 +270,88 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(res.ok).toBe(true)
     if (!res.ok) throw new Error(res.error.message)
 
-    expect(
-      res.story.storySentences.some((s) =>
-        s.startsWith('Revenue fell from ₹90 L in FY 2020-21'),
-      ),
-    ).toBe(true)
+    expect(res.story.storyHeadline).toBe('Revenue fell from ₹90 L to ₹45 L')
+    expect(res.story.storySentences[0]).toBe(
+      'Set up in April 2020. Revenue growth compares FY 2020-21 with FY 2021-22.',
+    )
+  })
+
+  it('reads cleanly for a company that only made losses', () => {
+    const payload = {
+      company: 'Red Ink Ventures Private Limited',
+      filings: [
+        {
+          id: 'I1',
+          form: 'Incorporation',
+          filed: '2021-04-01',
+          financial_year: null,
+          directors: ['Asha'],
+          capital_inr: 100000,
+        },
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2022-10-15',
+          financial_year: '2021-22',
+          unit: 'lakhs',
+          revenue: 25,
+          profit: -8,
+        },
+        {
+          id: 'A2',
+          form: 'Accounts',
+          filed: '2023-10-15',
+          financial_year: '2022-23',
+          unit: 'lakhs',
+          revenue: 40,
+          profit: -4,
+        },
+      ],
+    }
+
+    const res = analyzeFilings(JSON.stringify(payload), 'likely', FIXED_TODAY)
+    expect(res.ok).toBe(true)
+    if (!res.ok) throw new Error(res.error.message)
+
+    expect(res.story.storyHeadline).toBe('Revenue grew from ₹25 L to ₹40 L')
+    expect(res.story.storySentences).toContain(
+      'It reported a loss in every year on file.',
+    )
+  })
+
+  it('reads cleanly for a company with a single year of accounts', () => {
+    const payload = {
+      company: 'Single Year Co',
+      filings: [
+        {
+          id: 'I1',
+          form: 'Incorporation',
+          filed: '2023-07-10',
+          financial_year: null,
+          directors: ['Asha'],
+          capital_inr: 100000,
+        },
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2024-10-20',
+          financial_year: '2023-24',
+          unit: 'lakhs',
+          revenue: 62,
+          profit: -5,
+        },
+      ],
+    }
+
+    const res = analyzeFilings(JSON.stringify(payload), 'likely', FIXED_TODAY)
+    expect(res.ok).toBe(true)
+    if (!res.ok) throw new Error(res.error.message)
+
+    expect(res.story.storyHeadline).toBe('Revenue was ₹62 L in FY 2023-24')
+    expect(res.story.storySentences).toEqual([
+      'Set up in July 2023.',
+      'It reported a loss in that year.',
+    ])
   })
 })
 

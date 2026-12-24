@@ -138,6 +138,7 @@ export type CompanyStory = {
     handled: Finding[]
     context: Finding[]
   }
+  storyHeadline: string
   storySentences: string[]
   filings: ParsedFiling[]
 }

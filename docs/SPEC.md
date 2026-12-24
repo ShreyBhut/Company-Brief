@@ -109,10 +109,17 @@ Principles: answer first; every number traces to a filing; never correct silentl
 
 **B. Company header.** Name. "Incorporated 11 Jul 2016. Latest accounts: FY 2024-25." The file's `note` as a visible label.
 
-**C. The story in a minute.** 3 to 5 sentences from templates and data (when it began, how revenue moved, profit and loss, money raised or borrowed, what to be careful about). For the sample they should read close to this:
-> Tarangini Packaging was set up in July 2016. Revenue grew from ₹96.4 L in FY 2017-18, its first full year, to ₹11.25 Cr in FY 2024-25. It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file. It raised ₹45 L by allotting shares and registered a ₹1.2 Cr loan. Before relying on this: one year's unit looks wrong, one loan's dates do not add up, and FY 2020-21 has no accounts.
+**C. The story in a minute.** Open with one large serif headline built from the data (for the sample: `Revenue grew from ₹96.4 L to ₹11.25 Cr`; also handles revenue falling, staying flat, or a single year), without repeating the full company name. Below it in smaller body type: 2 to 4 plain sentences from templates and data (when it began, profit and loss, money raised or borrowed). Followed by one clearly marked list of the check problems, one short line each, in the warning colour. For the sample:
+> **Revenue grew from ₹96.4 L to ₹11.25 Cr**
+> Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25. It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file. It raised ₹45 L by allotting shares and registered ₹1.2 Cr in loans.
+>
+> **4 things to check**
+> - Probable unit mistake in FY 2023-24
+> - Loan repayment filed before registration (Axis Bank)
+> - No accounts in this file for FY 2020-21
+> - 6 annual returns not in this file
 
-Then three figures: latest revenue with its change (naming the compared year, and "likely figure" when it applies), latest profit, growth since the first full year. Then a link "4 things to check". At 1440×900 all of this is visible without scrolling. At 390×844 the first sentences are visible without scrolling.
+Alongside (on laptop) or right after the story (on phone): three large figures — latest revenue with its change (naming the compared year, and "likely figure" when it applies), latest profit, and revenue growth since the first full year ("Revenue growth"). At 1440×900 the headline, story, check list and all three figures are visible without scrolling. At 390×844 the headline and opening story sentences are visible without scrolling.
 
 **D. Revenue and profit.** Two charts sharing the same year columns: revenue bars from zero, and profit or loss bars around a zero line. No dual axis. The view switch. An empty year keeps its place, labelled "No accounts". The suspect bar is hatched; the revised year is marked. Click, tap or Enter on a bar opens the filing. Under 640px each chart becomes horizontal rows with every value printed. Offer "View as table".
 
@@ -125,10 +132,11 @@ Then three figures: latest revenue with its change (naming the compared year, an
 **Filing viewer.** A `<dialog>`: side panel on laptop, bottom sheet on phone. Fields as filed, then converted values. Esc and backdrop close it, and focus returns to what opened it.
 
 ## 8. Look
-Design our own calm, confident look, like a well-made annual report — do not imitate filesure.in. The story is the main thing, in large readable type, followed by the three headline figures, then what to check. Use spacing, type size and thin rules to show what matters, not boxes everywhere. Starting palette (adjust only while keeping WCAG AA contrast accessible):
-- ink `#14213D`, muted `#5B6475`, surface `#FFFFFF`, wash `#F5F7FA`, line `#E3E8EF`
-- accent `#1F4FD8`, profit `#12805C`, loss `#B42318`, warning `#B54708` on `#FFFAEB`
-- Inter, self-hosted; `tabular-nums` for figures; story sentences 20 to 24px on laptop
+Design our own calm, confident look, like a well-made annual report — do not imitate filesure.in. Put the top bar and company header on a deep navy band with white text, and keep the rest of the page on warm off-white paper. The story opens with a large serif headline followed by smaller body prose, a clearly marked warning list for things to check, and three large headline figures in the right margin on laptop (and a compact row on phone). Use spacing, type size and thin rules to show what matters, not boxes everywhere. Palette (all text pairs WCAG AA accessible):
+- header band: deep navy `#14213D` with `#FFFFFF` primary text and `#D7DFEC` secondary text
+- body: ink `#111C33`, muted `#525B6C`, surface `#FCFBF8`, wash `#F3F1EC`, line `#E2DFD7`
+- accent `#1B49C8`, profit `#0F7653`, loss `#B42318`, warning `#9A3C06` on `#FFF8E6`
+- Source Serif 4 (self-hosted) for the company name and story headline; Inter (self-hosted) for everything else; `tabular-nums` for figures
 
 The one memorable idea is the **year column**: the charts and the ledger are organised around the same years, so a gap or a doubtful year is impossible to miss. Keep everything else quiet.
 - 4px spacing scale, one corner radius, thin rules instead of shadows, content width about 1040px, text left aligned
@@ -139,13 +147,16 @@ The one memorable idea is the **year column**: the charts and the ledger are org
 
 ```
 Laptop                                     Phone
-[Company story]      [Open] [Download]     [Company story]   [Open]
-Name                                       Name
-Incorporated…  Latest accounts…            Incorporated…
-Story sentences           | Latest revenue Story sentences
-(about 2/3 width)         | Latest profit  Revenue | Profit | Growth
-                          | Growth         4 things to check
-4 things to check
+========================================== ==================================
+[Company story]      [Open] [Download]     [Company story]   [Open] [Download]
+Name (serif, white on deep navy)           Name (serif, white on deep navy)
+Incorporated…  Latest accounts…  Note      Incorporated…
+========================================== ==================================
+Story headline (serif)    | Latest revenue Story headline (serif)
+Story prose               |                Story prose
+                          | Latest profit
+[4 things to check list]  |                Latest rev | Profit | Rev growth
+                          | Revenue growth [4 things to check list]
 [ Revenue: one column per year ]           FY  ▇▇▇▇▇  ₹value
 [ Profit:  same columns, zero line ]       (rows, one per year)
 FY 2016-17 | events | figures              FY 2016-17

@@ -106,6 +106,7 @@ export function formatStoryReport(story: CompanyStory): string {
   lines.push(headerBits.join(' | '))
   lines.push('')
 
+  lines.push(story.storyHeadline)
   for (const sentence of story.storySentences) {
     lines.push(sentence)
   }
