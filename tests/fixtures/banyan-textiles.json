@@ -1,0 +1,139 @@
+{
+  "note": "Made-up fixture to test different years, IDs, and edge cases.",
+  "company": "Banyan Looms Private Limited",
+  "filings": [
+    {
+      "id": "BT-01",
+      "form": "Incorporation",
+      "filed": "2019-04-01",
+      "financial_year": null,
+      "directors": ["Kavita Menon", "Rohan Deshmukh"],
+      "capital_inr": 500000
+    },
+    {
+      "id": "BT-02",
+      "form": "Accounts",
+      "filed": "2020-10-15",
+      "financial_year": "2019-20",
+      "unit": "lakhs",
+      "revenue": 40,
+      "profit": 4
+    },
+    {
+      "id": "BT-03",
+      "form": "Annual return",
+      "filed": "2020-11-20",
+      "financial_year": "2019-20",
+      "shareholders": 2
+    },
+    {
+      "id": "BT-04",
+      "form": "Accounts",
+      "filed": "2021-10-12",
+      "financial_year": "2020-21",
+      "unit": "lakhs",
+      "revenue": 60,
+      "profit": -5
+    },
+    {
+      "id": "BT-05",
+      "form": "Annual return",
+      "filed": "2021-11-25",
+      "financial_year": "2020-21",
+      "shareholders": 3
+    },
+    {
+      "id": "BT-06",
+      "form": "Loan registered",
+      "filed": "2021-07-01",
+      "financial_year": null,
+      "lender": "Kaveri Finance",
+      "amount_inr": 2500000
+    },
+    {
+      "id": "BT-07",
+      "form": "Loan repaid",
+      "filed": "2022-02-14",
+      "financial_year": null,
+      "lender": "Apex Credit",
+      "amount_inr": 1500000
+    },
+    {
+      "id": "BT-08",
+      "form": "Accounts",
+      "filed": "2023-01-18",
+      "financial_year": "2021-22",
+      "unit": "lakhs",
+      "revenue": 0.9,
+      "profit": 0.09
+    },
+    {
+      "id": "BT-09",
+      "form": "Annual return",
+      "filed": "2023-02-01",
+      "financial_year": "2021-22",
+      "shareholders": 3
+    },
+    {
+      "id": "BT-10",
+      "form": "Accounts",
+      "filed": "18/10/2023",
+      "financial_year": "2022-23",
+      "unit": "crores",
+      "revenue": 1.2,
+      "profit": 0.12
+    },
+    {
+      "id": "BT-11",
+      "form": "Annual return",
+      "filed": "2023-11-20",
+      "financial_year": "2022-23",
+      "shareholders": 4
+    },
+    {
+      "id": "BT-12",
+      "form": "Registered office shifted",
+      "filed": "2023-05-10",
+      "financial_year": null,
+      "from": "Surat",
+      "to": "Ahmedabad"
+    },
+    {
+      "id": "BT-13",
+      "form": "Director joined",
+      "filed": "2023-08-01",
+      "financial_year": null,
+      "name": "Nikhil Joshi"
+    },
+    {
+      "id": "BT-13",
+      "form": "Director joined",
+      "filed": "2023-08-01",
+      "financial_year": null,
+      "name": "Rohan Deshmukh"
+    },
+    {
+      "id": "BT-14",
+      "form": "Accounts",
+      "filed": "2024-10-20",
+      "financial_year": "2023-24",
+      "unit": "lakhs",
+      "revenue": 150,
+      "profit": 18
+    },
+    {
+      "id": "BT-15",
+      "form": "Annual return",
+      "filed": "2024-11-22",
+      "financial_year": "2023-24",
+      "shareholders": 4
+    },
+    {
+      "id": "BT-16",
+      "form": "Director left",
+      "filed": "31/02/2024",
+      "financial_year": null,
+      "name": "Kavita Menon"
+    }
+  ]
+}
