@@ -5,6 +5,14 @@ import type { ParseError, StoryView } from './types.ts'
 
 export { DEFAULT_VIEW, buildStory } from './story.ts'
 export type { CompanyStory, YearAccountsView, YearStoryRow } from './story.ts'
+export { buildChartModel, computeNiceScale } from './charts.ts'
+export type {
+  ChartBarDatum,
+  ChartScale,
+  ChartScaleTick,
+  ChartYearColumn,
+  FinancialChartsModel,
+} from './charts.ts'
 export { formatDisplayDate, formatMonthYear } from './dates.ts'
 export { formatPercent, formatRupees, formatSignedRupees } from './money.ts'
 export { normalizeFilings } from './normalize.ts'
