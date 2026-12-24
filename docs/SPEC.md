@@ -56,7 +56,7 @@ type Finding = {
 3. **Mixed units** (handled). All accounts converted to rupees.
 4. **Revised accounts** (handled). Several different Accounts filings for one FY, after removing duplicates: use the latest filed, show the earlier one as superseded with the differences, never add them.
 5. **Probable unit mistake** (check).
-   - For each year, the comparison value is the median revenue in rupees of up to 2 years with accounts before it and 2 after it, excluding itself and any year already flagged.
+   - For each year, the comparison value is the median revenue in rupees of up to 2 years with accounts before it and 2 after it, excluding itself and any year already flagged. When there is an even number of comparison years, use the geometric mean of the two middle values (the square root of their product) instead of their average, so an upward outlier does not dominate a two-neighbour edge year.
    - While at least 3 unflagged years remain: find the year furthest (as a ratio, above or below) from its comparison value. If the ratio is 20 or less, stop. Otherwise flag it, remove it, and repeat.
    - For a flagged year, read its revenue in each other unit. If exactly one reading is within 3 times of the comparison value, suggest that unit for both revenue and profit. Otherwise flag it with no suggestion.
    - Why one at a time: with only three years, one bad value distorts the medians of the good ones, and flagging everything over 20× at once marks all three.

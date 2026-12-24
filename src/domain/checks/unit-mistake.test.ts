@@ -87,6 +87,64 @@ describe('checkUnitMistake', () => {
     expect(findings[0]?.filingIds).toEqual(['A2'])
   })
 
+  it('flags only the third year for an upward outlier (10, 20, 4000, 80, 160 lakhs)', () => {
+    const payload = {
+      company: 'Upward Outlier Co',
+      filings: [
+        {
+          id: 'U1',
+          form: 'Accounts',
+          filed: '2020-10-15',
+          financial_year: '2019-20',
+          unit: 'lakhs',
+          revenue: 10,
+          profit: 1,
+        },
+        {
+          id: 'U2',
+          form: 'Accounts',
+          filed: '2021-10-15',
+          financial_year: '2020-21',
+          unit: 'lakhs',
+          revenue: 20,
+          profit: 2,
+        },
+        {
+          id: 'U3',
+          form: 'Accounts',
+          filed: '2022-10-15',
+          financial_year: '2021-22',
+          unit: 'lakhs',
+          revenue: 4000,
+          profit: 400,
+        },
+        {
+          id: 'U4',
+          form: 'Accounts',
+          filed: '2023-10-15',
+          financial_year: '2022-23',
+          unit: 'lakhs',
+          revenue: 80,
+          profit: 8,
+        },
+        {
+          id: 'U5',
+          form: 'Accounts',
+          filed: '2024-10-15',
+          financial_year: '2023-24',
+          unit: 'lakhs',
+          revenue: 160,
+          profit: 16,
+        },
+      ],
+    }
+
+    const findings = checkUnitMistake(buildContext(JSON.stringify(payload)))
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.financialYears).toEqual(['2021-22'])
+    expect(findings[0]?.filingIds).toEqual(['U3'])
+  })
+
   it('flags only the one bad value when only three years exist', () => {
     const payload = {
       company: 'Three Year Trap Co',

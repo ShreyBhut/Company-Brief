@@ -36,7 +36,7 @@ function median(values: number[]): number {
   }
   const low = sorted[mid - 1] ?? 0
   const high = sorted[mid] ?? 0
-  return (low + high) / 2
+  return Math.sqrt(low * high)
 }
 
 function symmetricRatio(a: number, b: number): number {
