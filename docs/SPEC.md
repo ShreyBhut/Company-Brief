@@ -30,7 +30,7 @@ Every filing has `id`, `form`, `filed`, `financial_year` (string or null), plus:
 An unknown `form` is shown as "Other filing", never dropped.
 
 ## 3. Reading the data
-- Validate filing by filing. One bad record never breaks the file: skip it and list it with the reason.
+- Validate filing by filing. An `Accounts` filing with a readable `id`, `filed` date and `financial_year` but a bad `unit`, `revenue` or `profit` is kept: list its year, leave its figures out of charts and calculations, add a "Please check" finding, and never report that year as having no accounts. Any other unreadable record goes into the invalid-filings list, shown separately with the reason, not as a finding.
 - Dates: accept `YYYY-MM-DD` and `DD/MM/YYYY` (Indian order). Reject impossible dates such as 31/02. Never pass a raw string to `new Date()`: `new Date("29/10/2019")` is invalid. Dates are calendar dates with no time zone. Show as `11 Jul 2016`.
 - Money: rupees ×1, lakhs ×100,000, crores ×10,000,000. `*_inr` fields are already rupees. Convert with `Math.round` (1124.6 × 100000 gives 112459999.99999999).
 - Show 1 crore and up as `₹11.25 Cr`, 1 lakh and up as `₹18.4 L` (up to 2 decimals, trailing zeros dropped), smaller amounts as `₹77,000` (en-IN grouping). Losses read `−₹22.6 L` with the word "loss". Colour is never the only signal.
@@ -62,11 +62,13 @@ type Finding = {
    - Why one at a time: with only three years, one bad value distorts the medians of the good ones, and flagging everything over 20× at once marks all three.
    - Skip years with zero or negative revenue.
 6. **Loan dates** (check). Match registration and repayment by lender and amount. A repayment filed before its registration is flagged, both dates stay as filed, and the loan is not shown as outstanding. A repayment with no registration is also flagged. Filing numbers may be offered as a clue, with the warning that they do not always follow filing dates. Never use them to correct a date.
-7. **Missing accounts** (check). Any FY between the first and last accounts with none. Say "No accounts in this file".
+7. **Missing accounts** (check). Any FY between the first and last accounts with none (excluding years that have an `Accounts` filing whose figures could not be read). Say "No accounts in this file".
 8. **Missing annual returns** (check). Same range, one finding listing the years. Leave out a year until 30 November after it has ended. Say "not in this file", never "the company did not file".
 9. **Filed later than usual** (context). The first accounts for a FY filed after 30 November following the year end. For FY 2019-20 add: the deadline for annual general meetings was extended to 31 December 2020 because of COVID-19, so this is not necessarily late.
 10. **Part first year** (context). Incorporation is later than 1 April of the first accounts year, so that year covers less than 12 months. Do not measure growth from it.
 11. Safety rules, which find nothing in the sample: a filing dated before incorporation or after today; accounts filed before the year ended; a director leaving who is not on the board, or joining twice.
+
+12. **Unreadable accounts figures** (check). When an `Accounts` filing has a readable `id`, `filed` date and `financial_year` but an unknown `unit` or non-numeric/non-finite `revenue` or `profit`, keep the year on the timeline, exclude its figures from charts and calculations, and flag it for review.
 
 Never call any year after the latest accounts on file "missing" or "overdue".
 
@@ -160,9 +162,9 @@ The sample loads by default. "Open another file" accepts drag and drop, a file p
 | not JSON | "This isn't valid JSON", with the parser's message |
 | JSON of the wrong shape | what was expected, with a tiny example |
 | `filings: []` | the company name and "No filings yet" |
-| some bad records | the story, plus "N filings couldn't be read" with reasons |
+| some bad records | the story, plus "N filings couldn't be read" with reasons (shown separately, not as findings) |
 | no Accounts filings | the timeline; a sentence in place of the charts |
-| unknown unit or non-number revenue | the year listed, left out of charts, flagged |
+| unknown unit or non-number revenue or profit | the year listed (never marked as no accounts), left out of charts and calculations, flagged as a finding |
 | one year only | story and charts still read correctly |
 | 5,000 filings or 40 years | stays responsive; long lists collapsed; charts scroll inside their own box |
 | 200-character names | wrap without overflowing |
