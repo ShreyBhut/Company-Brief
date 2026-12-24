@@ -51,12 +51,10 @@ function buildBarAriaLabel(params: {
   isRevised: boolean
   changeDisplay: string
 }): string {
-  const parts: string[] = [
-    `FY ${params.fy} ${params.metric}: ${params.display}`,
-  ]
-  if (params.isLoss) parts.push('loss')
+  const valueText = params.isLoss ? `${params.display} loss` : params.display
+  const parts: string[] = [`FY ${params.fy} ${params.metric}: ${valueText}`]
   if (params.isLikelyAdjusted && params.filedDisplay) {
-    parts.push(`likely reading, filed as ${params.filedDisplay}`)
+    parts.push(`likely, filed ${params.filedDisplay}`)
   } else if (params.isCheckUnit) {
     parts.push('check unit')
   }

@@ -80,8 +80,7 @@ describe('buildChartModel', () => {
     expect(fy2023?.revenue.filedDisplay).toBe('₹8.91 L')
     expect(fy2023?.profit.display).toBe('₹77 L')
     expect(fy2023?.profit.filedDisplay).toBe('₹77,000')
-    expect(fy2023?.revenue.ariaLabel).toContain('likely reading')
-    expect(fy2023?.revenue.ariaLabel).toContain('filed as ₹8.91 L')
+    expect(fy2023?.revenue.ariaLabel).toContain('likely, filed ₹8.91 L')
   })
 
   it('marks FY 2023-24 as check unit in filed view and omits likely adjustments', () => {

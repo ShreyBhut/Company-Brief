@@ -98,6 +98,7 @@ export type HeadlineMetrics = {
     filedAmountDisplay: string
     usesLikelyValue: boolean
     changeDisplay: string
+    changeNote: string
     comparedToFy: string | null
   } | null
   latestProfit: {

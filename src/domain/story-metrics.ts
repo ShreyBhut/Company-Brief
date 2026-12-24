@@ -147,18 +147,43 @@ export function computeHeadlines(
     ? yearRows.find((r) => r.financialYear === latest.fy)
     : undefined
 
-  const latestRevenue = latest
-    ? {
-        fy: latest.fy,
-        amountRupees: latest.revenueRupees,
-        amountDisplay: formatRupees(latest.revenueRupees),
-        filedAmountDisplay: formatRupees(latest.filing.revenueRupees),
-        usesLikelyValue:
-          latest.isLikelyAdjusted || (prevToLatest?.isLikelyAdjusted ?? false),
-        changeDisplay: latestRow?.accounts?.revenueChange.display ?? '—',
-        comparedToFy: prevToLatest?.fy ?? null,
-      }
-    : null
+  let latestRevenue: HeadlineMetrics['latestRevenue'] = null
+  if (latest) {
+    const revChange = latestRow?.accounts?.revenueChange
+    const changeDisplay = revChange?.display ?? '—'
+    const usesLikelyValue =
+      latest.isLikelyAdjusted || (prevToLatest?.isLikelyAdjusted ?? false)
+
+    let changeNote = `FY ${latest.fy}`
+    if (revChange?.status === 'not_comparable') {
+      const unitMistakeFy =
+        latest.isFlagged && !latest.isLikelyAdjusted
+          ? latest.fy
+          : prevToLatest &&
+              prevToLatest.isFlagged &&
+              !prevToLatest.isLikelyAdjusted
+            ? prevToLatest.fy
+            : null
+      changeNote = unitMistakeFy
+        ? `Not comparable: check the FY ${unitMistakeFy} unit`
+        : prevToLatest
+          ? `not comparable vs FY ${prevToLatest.fy}`
+          : 'not comparable'
+    } else if (prevToLatest) {
+      changeNote = `${changeDisplay} vs FY ${prevToLatest.fy}${usesLikelyValue ? ' (likely figure)' : ''}`
+    }
+
+    latestRevenue = {
+      fy: latest.fy,
+      amountRupees: latest.revenueRupees,
+      amountDisplay: formatRupees(latest.revenueRupees),
+      filedAmountDisplay: formatRupees(latest.filing.revenueRupees),
+      usesLikelyValue,
+      changeDisplay,
+      changeNote,
+      comparedToFy: prevToLatest?.fy ?? null,
+    }
+  }
 
   const latestProfit = latest
     ? {

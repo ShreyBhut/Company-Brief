@@ -138,6 +138,9 @@ describe('SPEC section 6 expected results for the sample', () => {
     const fy2024 = story.years.find((y) => y.financialYear === '2024-25')
     expect(fy2024?.accounts?.revenueChange.display).toBe('not comparable')
     expect(story.headlines.latestRevenue?.changeDisplay).toBe('not comparable')
+    expect(story.headlines.latestRevenue?.changeNote).toBe(
+      'Not comparable: check the FY 2023-24 unit',
+    )
   })
 
   it('computes record counts, headline growth, and revision delta', () => {
