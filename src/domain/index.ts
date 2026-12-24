@@ -5,6 +5,7 @@ import type { ParseError, StoryView } from './types.ts'
 
 export { DEFAULT_VIEW, buildStory } from './story.ts'
 export type { CompanyStory, YearAccountsView, YearStoryRow } from './story.ts'
+export { buildCleanedExport, formatCleanedExportJson } from './export.ts'
 export { buildChartModel, computeNiceScale } from './charts.ts'
 export type {
   ChartBarDatum,

@@ -133,6 +133,7 @@ export type ParseResult = ParseSuccess | ParseFailure
 export type FindingGroup = 'check' | 'handled' | 'context'
 
 export type Finding = {
+  id: string
   kind: string
   group: FindingGroup
   title: string
@@ -142,6 +143,8 @@ export type Finding = {
   filingIds: string[]
   financialYears: string[]
 }
+
+export type FindingDraft = Omit<Finding, 'id'>
 
 export type DuplicateGroup = {
   id: string

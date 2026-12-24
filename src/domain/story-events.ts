@@ -20,61 +20,67 @@ const INDIAN_INT_FORMAT = new Intl.NumberFormat('en-IN')
 
 function summarizeDirectorGroup(group: DirectorChangeFiling[]): TimelineEvent {
   const filed = group[0]?.filed ?? ''
-  const parts = group.map((item) =>
-    item.kind === 'director_left' ? `${item.name} left` : `${item.name} joined`,
-  )
+  const items = group.map((item) => ({
+    filingId: item.id,
+    filingIndex: item.index,
+    label:
+      item.kind === 'director_left'
+        ? `${item.name} left`
+        : `${item.name} joined`,
+  }))
   return {
     filed,
     filedDisplay: formatDisplayDate(filed),
     kind: 'director_change',
-    summary: `Director change: ${parts.join(', ')}`,
+    summary: `Director change: ${items.map((item) => item.label).join(', ')}`,
     filingIds: group.map((item) => item.id),
+    items,
   }
 }
 
 function summarizeSingleEvent(filing: ParsedFiling): TimelineEvent | null {
   const filedDisplay = formatDisplayDate(filing.filed)
+  const makeSingle = (
+    kind: TimelineEvent['kind'],
+    summary: string,
+  ): TimelineEvent => ({
+    filed: filing.filed,
+    filedDisplay,
+    kind,
+    summary,
+    filingIds: [filing.id],
+    items: [
+      {
+        filingId: filing.id,
+        filingIndex: filing.index,
+        label: summary,
+      },
+    ],
+  })
+
   switch (filing.kind) {
     case 'incorporation':
-      return {
-        filed: filing.filed,
-        filedDisplay,
-        kind: 'incorporation',
-        summary: `Incorporated with ${formatRupees(filing.capitalInr)} capital (${filing.directors.join(', ')})`,
-        filingIds: [filing.id],
-      }
+      return makeSingle(
+        'incorporation',
+        `Incorporated with ${formatRupees(filing.capitalInr)} share capital; directors: ${filing.directors.join(', ')}`,
+      )
     case 'share_allotment':
-      return {
-        filed: filing.filed,
-        filedDisplay,
-        kind: 'share_allotment',
-        summary: `Allotted ${INDIAN_INT_FORMAT.format(filing.shares)} shares, raising ${formatRupees(filing.raisedInr)}`,
-        filingIds: [filing.id],
-      }
+      return makeSingle(
+        'share_allotment',
+        `Allotted ${INDIAN_INT_FORMAT.format(filing.shares)} shares, raising ${formatRupees(filing.raisedInr)}`,
+      )
     case 'loan_registered':
-      return {
-        filed: filing.filed,
-        filedDisplay,
-        kind: 'loan',
-        summary: `Registered ${formatRupees(filing.amountInr)} loan with ${filing.lender}`,
-        filingIds: [filing.id],
-      }
+      return makeSingle(
+        'loan',
+        `Registered ${formatRupees(filing.amountInr)} loan with ${filing.lender}`,
+      )
     case 'loan_repaid':
-      return {
-        filed: filing.filed,
-        filedDisplay,
-        kind: 'loan',
-        summary: `Repaid ${formatRupees(filing.amountInr)} loan with ${filing.lender}`,
-        filingIds: [filing.id],
-      }
+      return makeSingle(
+        'loan',
+        `Repaid ${formatRupees(filing.amountInr)} loan with ${filing.lender}`,
+      )
     case 'other':
-      return {
-        filed: filing.filed,
-        filedDisplay,
-        kind: 'other',
-        summary: `Other filing: ${filing.form}`,
-        filingIds: [filing.id],
-      }
+      return makeSingle('other', `Other filing: ${filing.form}`)
     default:
       return null
   }

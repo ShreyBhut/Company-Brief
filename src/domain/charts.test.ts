@@ -35,7 +35,7 @@ describe('buildChartModel', () => {
     expect(res.ok).toBe(true)
     if (!res.ok) throw new Error(res.error.message)
 
-    const model = buildChartModel(res.story.years)
+    const model = buildChartModel(res.story.years, res.story.findings)
     expect(model.hasAccounts).toBe(true)
     expect(model.flaggedUnitYears).toEqual(['2023-24'])
     expect(model.years).toHaveLength(9)
@@ -66,11 +66,17 @@ describe('buildChartModel', () => {
     expect(fy2020?.revenue.hasBar).toBe(false)
     expect(fy2020?.revenue.minBarPx).toBe(0)
     expect(fy2020?.revenue.display).toBe('No accounts')
+    expect(fy2020?.findingMarkers.missingAccountsId).toBe(
+      'finding-missing_accounts-2020-21',
+    )
 
     // FY 2021-22 revised marker
     const fy2021 = model.years.find((y) => y.financialYear === '2021-22')
     expect(fy2021?.isRevised).toBe(true)
     expect(fy2021?.revenue.ariaLabel).toContain('revised accounts')
+    expect(fy2021?.findingMarkers.revisedId).toBe(
+      'finding-revised_accounts-2021-22',
+    )
 
     // FY 2023-24 likely reading + filed beside it
     const fy2023 = model.years.find((y) => y.financialYear === '2023-24')
@@ -81,6 +87,9 @@ describe('buildChartModel', () => {
     expect(fy2023?.profit.display).toBe('₹77 L')
     expect(fy2023?.profit.filedDisplay).toBe('₹77,000')
     expect(fy2023?.revenue.ariaLabel).toContain('likely, filed ₹8.91 L')
+    expect(fy2023?.findingMarkers.unitMistakeId).toBe(
+      'finding-unit_mistake-2023-24',
+    )
   })
 
   it('marks FY 2023-24 as check unit in filed view and omits likely adjustments', () => {

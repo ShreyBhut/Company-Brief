@@ -6,6 +6,12 @@ import type {
   StoryView,
 } from './types.ts'
 
+export type TimelineEventItem = {
+  filingId: string
+  filingIndex: number
+  label: string
+}
+
 export type TimelineEvent = {
   filed: string
   filedDisplay: string
@@ -13,6 +19,7 @@ export type TimelineEvent = {
     'incorporation' | 'director_change' | 'share_allotment' | 'loan' | 'other'
   summary: string
   filingIds: string[]
+  items: TimelineEventItem[]
 }
 
 export type ShareholdersRange = {
@@ -39,6 +46,7 @@ export type RevenueChange = {
   pct: number | null
   display: string
   comparedToFy: string | null
+  isAfterGap: boolean
 }
 
 export type ProfitChange = {
@@ -52,15 +60,24 @@ export type ProfitChange = {
   pct: number | null
   display: string
   comparedToFy: string | null
+  isAfterGap: boolean
+}
+
+export type SupersededAccountsSummary = {
+  filingId: string
+  filingIndex: number
+  filedDisplay: string
 }
 
 export type YearAccountsView = {
   status: 'valid' | 'unreadable_figures'
   filingId: string
+  filingIndex: number
   filed: string
   filedDisplay: string
   isRevised: boolean
   supersededCount: number
+  supersededFilings: SupersededAccountsSummary[]
   revisionSummary: string | null
   isFlaggedUnitMistake: boolean
   isLikelyAdjusted: boolean
@@ -84,9 +101,11 @@ export type YearStoryRow = {
   shareholders: {
     count: number
     filingId: string
+    filingIndex: number
     filedDisplay: string
   } | null
   events: TimelineEvent[]
+  findingIds: string[]
   findingKinds: string[]
 }
 

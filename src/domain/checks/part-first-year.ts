@@ -1,5 +1,5 @@
 import { formatDisplayDate, fyStartDate } from '../dates.ts'
-import type { CheckContext, Finding, NormalizedContext } from '../types.ts'
+import type { CheckContext, FindingDraft, NormalizedContext } from '../types.ts'
 
 export function isPartFirstAccountsYear(context: NormalizedContext): boolean {
   const inc = context.incorporation
@@ -8,7 +8,7 @@ export function isPartFirstAccountsYear(context: NormalizedContext): boolean {
   return inc.filed > fyStartDate(firstAccountsFy)
 }
 
-export function checkPartFirstYear(context: CheckContext): Finding[] {
+export function checkPartFirstYear(context: CheckContext): FindingDraft[] {
   if (!isPartFirstAccountsYear(context)) return []
 
   const inc = context.incorporation

@@ -1,13 +1,13 @@
 import { formatDisplayDate, fyCutoffDate } from '../dates.ts'
-import type { CheckContext, Finding } from '../types.ts'
+import type { CheckContext, FindingDraft } from '../types.ts'
 
 const OFFICIAL_AGM_EXTENSIONS: Record<string, string> = {
   '2019-20':
     'the deadline for annual general meetings was extended to 31 December 2020 because of COVID-19, so this is not necessarily late',
 }
 
-export function checkLateAccounts(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+export function checkLateAccounts(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
 
   for (const summary of context.accountsByYear.values()) {
     const first = summary.all[0]

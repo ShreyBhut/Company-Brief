@@ -1,7 +1,11 @@
 import { compareFinancialYears } from '../dates.ts'
-import type { CheckContext, Finding, ValidAccountsFiling } from '../types.ts'
+import type {
+  CheckContext,
+  FindingDraft,
+  ValidAccountsFiling,
+} from '../types.ts'
 
-export function checkMixedUnits(context: CheckContext): Finding[] {
+export function checkMixedUnits(context: CheckContext): FindingDraft[] {
   if (context.unitsSeen.length <= 1) return []
 
   const accounts = context.filings.filter(

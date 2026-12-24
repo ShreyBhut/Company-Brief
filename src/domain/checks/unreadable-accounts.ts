@@ -1,8 +1,8 @@
 import { formatDisplayDate } from '../dates.ts'
-import type { CheckContext, Finding } from '../types.ts'
+import type { CheckContext, FindingDraft } from '../types.ts'
 
-export function checkUnreadableAccounts(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+export function checkUnreadableAccounts(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
 
   for (const summary of context.accountsByYear.values()) {
     const filing = summary.active

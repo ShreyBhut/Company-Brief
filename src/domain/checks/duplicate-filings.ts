@@ -1,8 +1,8 @@
 import { compareFinancialYears, formatDisplayDate } from '../dates.ts'
-import type { CheckContext, Finding } from '../types.ts'
+import type { CheckContext, FindingDraft } from '../types.ts'
 
-export function checkDuplicateFilings(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+export function checkDuplicateFilings(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
 
   if (context.duplicateGroups.length > 0) {
     const droppedCount = context.duplicateGroups.reduce(

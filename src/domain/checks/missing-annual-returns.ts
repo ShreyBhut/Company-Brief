@@ -1,7 +1,9 @@
 import { fyCutoffDate, listFinancialYears } from '../dates.ts'
-import type { CheckContext, Finding } from '../types.ts'
+import type { CheckContext, FindingDraft } from '../types.ts'
 
-export function checkMissingAnnualReturns(context: CheckContext): Finding[] {
+export function checkMissingAnnualReturns(
+  context: CheckContext,
+): FindingDraft[] {
   if (context.accountsYears.length === 0) return []
 
   const first = context.accountsYears[0]

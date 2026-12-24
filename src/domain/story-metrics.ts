@@ -1,5 +1,6 @@
 import { isPartFirstAccountsYear } from './checks/part-first-year.ts'
 import type { UnitMistake } from './checks/unit-mistake.ts'
+import { parseFinancialYear } from './dates.ts'
 import { formatRupees, formatSignedPercent } from './money.ts'
 import type {
   HeadlineMetrics,
@@ -55,19 +56,34 @@ export function resolveFigures(
   }
 }
 
+function hasYearGap(currFy: string, prevFy: string): boolean {
+  const curr = parseFinancialYear(currFy)
+  const prev = parseFinancialYear(prevFy)
+  if (!curr || !prev) return false
+  return curr.startYear - prev.startYear > 1
+}
+
 export function computeRevenueChange(
   curr: ResolvedAccountsFigures,
   prev: ResolvedAccountsFigures | null,
 ): RevenueChange {
   if (!prev) {
-    return { status: 'none', pct: null, display: '—', comparedToFy: null }
+    return {
+      status: 'none',
+      pct: null,
+      display: '—',
+      comparedToFy: null,
+      isAfterGap: false,
+    }
   }
+  const isAfterGap = hasYearGap(curr.fy, prev.fy)
   if (!curr.comparable || !prev.comparable || prev.revenueRupees <= 0) {
     return {
       status: 'not_comparable',
       pct: null,
       display: 'not comparable',
       comparedToFy: prev.fy,
+      isAfterGap,
     }
   }
   const pct =
@@ -77,6 +93,7 @@ export function computeRevenueChange(
     pct,
     display: formatSignedPercent(pct, 0),
     comparedToFy: prev.fy,
+    isAfterGap,
   }
 }
 
@@ -85,14 +102,22 @@ export function computeProfitChange(
   prev: ResolvedAccountsFigures | null,
 ): ProfitChange {
   if (!prev) {
-    return { status: 'none', pct: null, display: '—', comparedToFy: null }
+    return {
+      status: 'none',
+      pct: null,
+      display: '—',
+      comparedToFy: null,
+      isAfterGap: false,
+    }
   }
+  const isAfterGap = hasYearGap(curr.fy, prev.fy)
   if (!curr.comparable || !prev.comparable) {
     return {
       status: 'not_comparable',
       pct: null,
       display: 'not comparable',
       comparedToFy: prev.fy,
+      isAfterGap,
     }
   }
   if (prev.profitRupees < 0 && curr.profitRupees > 0) {
@@ -101,6 +126,7 @@ export function computeProfitChange(
       pct: null,
       display: 'moved from loss to profit',
       comparedToFy: prev.fy,
+      isAfterGap,
     }
   }
   if (prev.profitRupees > 0 && curr.profitRupees < 0) {
@@ -109,6 +135,7 @@ export function computeProfitChange(
       pct: null,
       display: 'moved from profit to loss',
       comparedToFy: prev.fy,
+      isAfterGap,
     }
   }
   if (prev.profitRupees <= 0) {
@@ -120,6 +147,7 @@ export function computeProfitChange(
           ? 'loss narrowed'
           : 'loss widened',
       comparedToFy: prev.fy,
+      isAfterGap,
     }
   }
   const pct =
@@ -129,6 +157,7 @@ export function computeProfitChange(
     pct,
     display: formatSignedPercent(pct, 0),
     comparedToFy: prev.fy,
+    isAfterGap,
   }
 }
 

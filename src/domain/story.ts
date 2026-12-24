@@ -44,15 +44,22 @@ function buildYearAccountsView(
     delta.profitDeltaRupees !== null
       ? `revenue ${formatSignedRupees(delta.revenueDeltaRupees)}, profit ${formatSignedRupees(delta.profitDeltaRupees)}`
       : null
+  const supersededFilings = summary.superseded.map((item) => ({
+    filingId: item.id,
+    filingIndex: item.index,
+    filedDisplay: formatDisplayDate(item.filed),
+  }))
 
   if (summary.active.accountsStatus === 'unreadable_figures') {
     return {
       status: 'unreadable_figures',
       filingId: summary.active.id,
+      filingIndex: summary.active.index,
       filed: summary.active.filed,
       filedDisplay: formatDisplayDate(summary.active.filed),
       isRevised: summary.superseded.length > 0,
       supersededCount: summary.superseded.length,
+      supersededFilings,
       revisionSummary,
       isFlaggedUnitMistake: false,
       isLikelyAdjusted: false,
@@ -71,12 +78,14 @@ function buildYearAccountsView(
         pct: null,
         display: '—',
         comparedToFy: null,
+        isAfterGap: false,
       },
       profitChange: {
         status: 'none',
         pct: null,
         display: '—',
         comparedToFy: null,
+        isAfterGap: false,
       },
     }
   }
@@ -90,10 +99,12 @@ function buildYearAccountsView(
   return {
     status: 'valid',
     filingId: resolved.filing.id,
+    filingIndex: resolved.filing.index,
     filed: resolved.filing.filed,
     filedDisplay: formatDisplayDate(resolved.filing.filed),
     isRevised: summary.superseded.length > 0,
     supersededCount: summary.superseded.length,
+    supersededFilings,
     revisionSummary,
     isFlaggedUnitMistake: resolved.isFlagged,
     isLikelyAdjusted: resolved.isLikelyAdjusted,
@@ -146,6 +157,7 @@ export function buildStory(
       : null
     if (resolved) prevResolved = resolved
 
+    const fyFindings = findings.filter((f) => f.financialYears.includes(fy))
     years.push({
       financialYear: fy,
       accounts,
@@ -153,13 +165,13 @@ export function buildStory(
         ? {
             count: latestAr.shareholders,
             filingId: latestAr.id,
+            filingIndex: latestAr.index,
             filedDisplay: formatDisplayDate(latestAr.filed),
           }
         : null,
       events: eventsByYear.get(fy) ?? [],
-      findingKinds: findings
-        .filter((f) => f.financialYears.includes(fy))
-        .map((f) => f.kind),
+      findingIds: fyFindings.map((f) => f.id),
+      findingKinds: fyFindings.map((f) => f.kind),
     })
   }
 

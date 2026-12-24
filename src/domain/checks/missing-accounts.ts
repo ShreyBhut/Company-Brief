@@ -1,14 +1,14 @@
 import { listFinancialYears } from '../dates.ts'
-import type { CheckContext, Finding } from '../types.ts'
+import type { CheckContext, FindingDraft } from '../types.ts'
 
-export function checkMissingAccounts(context: CheckContext): Finding[] {
+export function checkMissingAccounts(context: CheckContext): FindingDraft[] {
   if (context.accountsYears.length < 2) return []
 
   const first = context.accountsYears[0]
   const last = context.accountsYears[context.accountsYears.length - 1]
   if (!first || !last) return []
 
-  const findings: Finding[] = []
+  const findings: FindingDraft[] = []
   for (const fy of listFinancialYears(first, last)) {
     if (context.accountsByYear.has(fy)) continue
     findings.push({

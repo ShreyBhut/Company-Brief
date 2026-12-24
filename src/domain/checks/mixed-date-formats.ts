@@ -1,5 +1,5 @@
 import { compareFinancialYears } from '../dates.ts'
-import type { CheckContext, Finding, ParsedFiling } from '../types.ts'
+import type { CheckContext, FindingDraft, ParsedFiling } from '../types.ts'
 
 function collectDmyFilings(context: CheckContext): ParsedFiling[] {
   const result: ParsedFiling[] = []
@@ -14,7 +14,7 @@ function collectDmyFilings(context: CheckContext): ParsedFiling[] {
   return result
 }
 
-export function checkMixedDateFormats(context: CheckContext): Finding[] {
+export function checkMixedDateFormats(context: CheckContext): FindingDraft[] {
   if (context.dateFormatsSeen.length <= 1) return []
 
   const dmyFilings = collectDmyFilings(context)
@@ -32,9 +32,9 @@ export function checkMixedDateFormats(context: CheckContext): Finding[] {
     {
       kind: 'mixed_date_formats',
       group: 'handled',
-      title: 'Mixed date formats standardized',
-      found: `Filed dates mix YYYY-MM-DD and DD/MM/YYYY (Indian order)${examples ? `, including ${examples}` : ''}.`,
-      did: 'Converted all dates into calendar dates (YYYY-MM-DD) with no time-zone shift and formatted them consistently.',
+      title: 'Mixed date formats unified',
+      found: `Filed dates mix two formats (YYYY-MM-DD and DD/MM/YYYY, Indian day-first order)${examples ? `, including ${examples}` : ''}.`,
+      did: 'Converted all dates into one standard calendar format (shown as 29 Oct 2019).',
       filingIds,
       financialYears,
     },

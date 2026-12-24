@@ -1,12 +1,16 @@
 import { formatDisplayDate, fyEndDate } from '../dates.ts'
-import type { CheckContext, DirectorChangeFiling, Finding } from '../types.ts'
+import type {
+  CheckContext,
+  DirectorChangeFiling,
+  FindingDraft,
+} from '../types.ts'
 
 function normalizePersonName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
-function checkDirectorBoard(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+function checkDirectorBoard(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
   const hasKnownStartingBoard = context.incorporation !== null
   const board = new Set<string>(
     context.incorporation
@@ -63,8 +67,8 @@ function checkDirectorBoard(context: CheckContext): Finding[] {
   return findings
 }
 
-export function checkSafetyRules(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+export function checkSafetyRules(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
   const incDate = context.incorporation?.filed ?? null
 
   for (const filing of context.filings) {

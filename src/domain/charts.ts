@@ -1,5 +1,6 @@
 import { computeNiceScale, type ChartScale } from './chart-scale.ts'
 import type { YearStoryRow } from './story-types.ts'
+import type { Finding } from './types.ts'
 
 export {
   computeNiceScale,
@@ -24,10 +25,17 @@ export type ChartYearColumn = {
   financialYear: string
   status: 'valid' | 'no_accounts' | 'unreadable_figures'
   filingId: string | null
+  filingIndex: number | null
   isRevised: boolean
   isLikelyAdjusted: boolean
   isCheckUnit: boolean
   marginDisplay: string | null
+  findingMarkers: {
+    unitMistakeId: string | null
+    revisedId: string | null
+    missingAccountsId: string | null
+    unreadableId: string | null
+  }
   revenue: ChartBarDatum
   profit: ChartBarDatum
 }
@@ -123,7 +131,21 @@ function makeBarDatum(params: {
   }
 }
 
-export function buildChartModel(years: YearStoryRow[]): FinancialChartsModel {
+function findYearFindingId(
+  findings: readonly Finding[],
+  fy: string,
+  kind: string,
+): string | null {
+  return (
+    findings.find((f) => f.kind === kind && f.financialYears.includes(fy))
+      ?.id ?? null
+  )
+}
+
+export function buildChartModel(
+  years: YearStoryRow[],
+  findings: readonly Finding[] = [],
+): FinancialChartsModel {
   const revenueValues: number[] = []
   const profitValues: number[] = []
   const flaggedUnitYears: string[] = []
@@ -165,10 +187,21 @@ export function buildChartModel(years: YearStoryRow[]): FinancialChartsModel {
         financialYear: row.financialYear,
         status: 'no_accounts',
         filingId: null,
+        filingIndex: null,
         isRevised: false,
         isLikelyAdjusted: false,
         isCheckUnit: false,
         marginDisplay: null,
+        findingMarkers: {
+          unitMistakeId: null,
+          revisedId: null,
+          missingAccountsId: findYearFindingId(
+            findings,
+            row.financialYear,
+            'missing_accounts',
+          ),
+          unreadableId: null,
+        },
         revenue: makeBarDatum({
           ...emptyBase,
           metric: 'revenue',
@@ -190,10 +223,27 @@ export function buildChartModel(years: YearStoryRow[]): FinancialChartsModel {
       financialYear: row.financialYear,
       status: isUnreadable ? 'unreadable_figures' : 'valid',
       filingId: accounts.filingId,
+      filingIndex: accounts.filingIndex,
       isRevised: accounts.isRevised,
       isLikelyAdjusted: accounts.isLikelyAdjusted,
       isCheckUnit,
       marginDisplay: accounts.marginDisplay,
+      findingMarkers: {
+        unitMistakeId: accounts.isFlaggedUnitMistake
+          ? findYearFindingId(findings, row.financialYear, 'unit_mistake')
+          : null,
+        revisedId: accounts.isRevised
+          ? findYearFindingId(findings, row.financialYear, 'revised_accounts')
+          : null,
+        missingAccountsId: null,
+        unreadableId: isUnreadable
+          ? findYearFindingId(
+              findings,
+              row.financialYear,
+              'unreadable_accounts_figures',
+            )
+          : null,
+      },
       revenue: makeBarDatum({
         fy: row.financialYear,
         metric: 'revenue',

@@ -166,6 +166,18 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(fy2021?.accounts?.revisionSummary).toBe(
       'revenue +₹10 L, profit −₹1.7 L',
     )
+    expect(fy2021?.accounts?.revenueChange).toMatchObject({
+      comparedToFy: '2019-20',
+      isAfterGap: true,
+    })
+    expect(fy2021?.accounts?.profitChange).toMatchObject({
+      status: 'loss_to_profit',
+      display: 'moved from loss to profit',
+      comparedToFy: '2019-20',
+      isAfterGap: true,
+    })
+    expect(fy2021?.accounts?.supersededFilings).toHaveLength(1)
+    expect(fy2021?.accounts?.supersededFilings[0]?.filingId).toBe('S1166')
   })
 
   it('produces exactly 10 findings across check (4), handled (4), and context (2)', () => {

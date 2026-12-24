@@ -2,7 +2,7 @@ import { compareFinancialYears, formatDisplayDate } from '../dates.ts'
 import { formatRupees } from '../money.ts'
 import type {
   CheckContext,
-  Finding,
+  FindingDraft,
   LoanFiling,
   ParsedFiling,
 } from '../types.ts'
@@ -99,9 +99,9 @@ function describeFilingNumberClue(regId: string, repId: string): string {
   return `Filing numbers (${regId} and ${repId}) do not always follow filing dates.`
 }
 
-export function checkLoanDates(context: CheckContext): Finding[] {
+export function checkLoanDates(context: CheckContext): FindingDraft[] {
   const analysis = analyzeLoans(context.filings)
-  const findings: Finding[] = []
+  const findings: FindingDraft[] = []
 
   for (const pair of analysis.pairs) {
     if (pair.status !== 'repaid_before_registered') continue

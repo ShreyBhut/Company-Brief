@@ -7,7 +7,7 @@ import {
 } from '../money.ts'
 import type {
   CheckContext,
-  Finding,
+  FindingDraft,
   NormalizedContext,
   ValidAccountsFiling,
 } from '../types.ts'
@@ -134,9 +134,9 @@ export function detectUnitMistakes(
   return new Map(flagged.map((item) => [item.financialYear, item]))
 }
 
-export function checkUnitMistake(context: CheckContext): Finding[] {
+export function checkUnitMistake(context: CheckContext): FindingDraft[] {
   const mistakes = detectUnitMistakes(context)
-  const findings: Finding[] = []
+  const findings: FindingDraft[] = []
 
   for (const mistake of mistakes.values()) {
     const filedSummary = `revenue ${formatRupees(mistake.filedRevenueRupees)} and profit ${formatRupees(mistake.filedProfitRupees)} (filed in ${mistake.filedUnit})`

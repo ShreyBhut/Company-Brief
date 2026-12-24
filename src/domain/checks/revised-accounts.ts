@@ -4,7 +4,7 @@ import type {
   AccountsFiling,
   AccountsYearSummary,
   CheckContext,
-  Finding,
+  FindingDraft,
 } from '../types.ts'
 
 export type RevisionDelta = {
@@ -47,8 +47,8 @@ function describeFilingValues(filing: AccountsFiling): string {
   return `${filing.id} (filed ${date}, revenue ${formatRupees(filing.revenueRupees)}, profit ${formatRupees(filing.profitRupees)})`
 }
 
-export function checkRevisedAccounts(context: CheckContext): Finding[] {
-  const findings: Finding[] = []
+export function checkRevisedAccounts(context: CheckContext): FindingDraft[] {
+  const findings: FindingDraft[] = []
 
   for (const summary of context.accountsByYear.values()) {
     const delta = getRevisionDelta(summary)

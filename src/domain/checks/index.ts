@@ -1,6 +1,7 @@
 import type {
   CheckContext,
   Finding,
+  FindingDraft,
   FindingGroup,
   NormalizedContext,
 } from '../types.ts'
@@ -17,7 +18,7 @@ import { checkSafetyRules } from './safety-checks.ts'
 import { checkUnitMistake } from './unit-mistake.ts'
 import { checkUnreadableAccounts } from './unreadable-accounts.ts'
 
-export type CheckRule = (context: CheckContext) => Finding[]
+export type CheckRule = (context: CheckContext) => FindingDraft[]
 
 const CHECK_RULES: readonly CheckRule[] = [
   checkUnitMistake,
@@ -40,11 +41,34 @@ const GROUP_ORDER: Record<FindingGroup, number> = {
   context: 2,
 }
 
+function buildFindingId(draft: FindingDraft, usedIds: Set<string>): string {
+  const fyPart =
+    draft.financialYears.length > 0 ? draft.financialYears.join('-') : 'general'
+  const base = `finding-${draft.kind}-${fyPart}`.replace(/[^a-zA-Z0-9_-]/g, '_')
+  if (!usedIds.has(base)) {
+    usedIds.add(base)
+    return base
+  }
+  let suffix = 2
+  while (usedIds.has(`${base}-${suffix}`)) {
+    suffix += 1
+  }
+  const uniqueId = `${base}-${suffix}`
+  usedIds.add(uniqueId)
+  return uniqueId
+}
+
 export function runChecks(
   context: NormalizedContext,
   today: string,
 ): Finding[] {
   const checkContext: CheckContext = { ...context, today }
-  const findings = CHECK_RULES.flatMap((rule) => rule(checkContext))
-  return findings.sort((a, b) => GROUP_ORDER[a.group] - GROUP_ORDER[b.group])
+  const sortedDrafts = CHECK_RULES.flatMap((rule) => rule(checkContext)).sort(
+    (a, b) => GROUP_ORDER[a.group] - GROUP_ORDER[b.group],
+  )
+  const usedIds = new Set<string>()
+  return sortedDrafts.map((draft) => ({
+    ...draft,
+    id: buildFindingId(draft, usedIds),
+  }))
 }
