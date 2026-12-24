@@ -177,3 +177,7 @@ export type NormalizedContext = {
   annualReturnsByYear: Map<string, AnnualReturnFiling[]>
   allFinancialYears: string[]
 }
+
+export type CheckContext = NormalizedContext & {
+  today: string
+}
