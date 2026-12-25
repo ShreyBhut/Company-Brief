@@ -31,7 +31,7 @@ function MobileMarkerLink({
           onJumpToFinding(findingId)
         }
       }}
-      className={`inline-flex min-h-7 items-center text-[12px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
+      className={`inline-flex min-h-11 items-center px-1 text-[13px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
     >
       {label}
     </a>
@@ -61,13 +61,13 @@ function MobileRowValue({
         {bar.isLoss ? ' loss' : ''}
       </div>
       {isLikelyAdjusted && bar.filedDisplay ? (
-        <div className="tabular-nums text-[12px] text-warning-ink">
+        <div className="tabular-nums text-[13px] text-warning-ink">
           likely, filed{' '}
           <span className="whitespace-nowrap">{bar.filedDisplay}</span>
         </div>
       ) : null}
       {isCheckUnit ? (
-        <div className="text-[12px] font-medium text-warning-ink">
+        <div className="text-[13px] font-medium text-warning-ink">
           check unit
         </div>
       ) : null}
@@ -183,7 +183,7 @@ export function MobileChartRow({
               {col.financialYear}
             </div>
             {col.isRevised && !findingMarkers.revisedId ? (
-              <div className="text-[11px] font-medium text-muted">Revised</div>
+              <div className="text-[13px] font-medium text-muted">Revised</div>
             ) : null}
           </div>
 

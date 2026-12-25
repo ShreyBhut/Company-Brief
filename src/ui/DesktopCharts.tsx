@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { ChartYearColumn, FinancialChartsModel } from '../domain/index.ts'
 import { DesktopProfitPlot } from './DesktopProfitPlot.tsx'
 import { DesktopRevenuePlot } from './DesktopRevenuePlot.tsx'
@@ -33,7 +34,7 @@ function FindingMarkerLink({
           onJumpToFinding(findingId)
         }
       }}
-      className={`mt-0.5 inline-block text-[11px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
+      className={`mt-0.5 inline-flex min-h-6 items-center text-[13px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
     >
       {label}
     </a>
@@ -61,7 +62,7 @@ function DesktopYearFooter({
             />
           </div>
         ) : (
-          <div className="mt-0.5 text-[11px] font-medium text-muted">
+          <div className="mt-0.5 text-[13px] font-medium text-muted">
             Revised
           </div>
         )
@@ -78,7 +79,7 @@ function DesktopYearFooter({
             />
           </div>
         ) : (
-          <div className="mt-0.5 text-[11px] text-muted">No accounts</div>
+          <div className="mt-0.5 text-[13px] text-muted">No accounts</div>
         )
       ) : null}
 
@@ -93,7 +94,7 @@ function DesktopYearFooter({
             />
           </div>
         ) : (
-          <div className="mt-0.5 text-[11px] text-warning-ink">
+          <div className="mt-0.5 text-[13px] text-warning-ink">
             Check figures
           </div>
         )
@@ -118,11 +119,22 @@ export function DesktopCharts({
   onSelectFiling,
   onJumpToFinding,
 }: DesktopChartsProps) {
-  const columnTemplate = `4.5rem repeat(${model.years.length}, minmax(5.75rem, 1fr))`
+  const scrollRef = useRef<HTMLElement>(null)
+  const columnTemplate = `4.75rem repeat(${model.years.length}, minmax(6rem, 1fr))`
+  const yearsKey = `${model.years[0]?.financialYear ?? ''}-${model.years[model.years.length - 1]?.financialYear ?? ''}-${model.years.length}`
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    if (el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = el.scrollWidth
+    }
+  }, [yearsKey])
 
   return (
-    <div className="hidden sm:block">
+    <div className="hidden lg:block">
       <section
+        ref={scrollRef}
         aria-label="Revenue and profit charts"
         className="overflow-x-auto pb-2"
       >
@@ -142,7 +154,7 @@ export function DesktopCharts({
             className="mt-1 grid border-t border-line pt-2"
             style={{ gridTemplateColumns: columnTemplate }}
           >
-            <div className="pr-2 text-[12px] font-medium text-muted">FY</div>
+            <div className="pr-2 text-[13px] font-medium text-muted">FY</div>
             {model.years.map((col) => (
               <DesktopYearFooter
                 key={col.financialYear}

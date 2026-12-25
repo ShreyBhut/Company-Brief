@@ -11,11 +11,13 @@ function TableFindingLink({
   findingId,
   label,
   tone = 'muted',
+  spaced = false,
   onJumpToFinding,
 }: {
   findingId: string
   label: string
   tone?: 'muted' | 'warning'
+  spaced?: boolean
   onJumpToFinding?: (findingId: string) => void
 }) {
   const colorClass =
@@ -32,7 +34,7 @@ function TableFindingLink({
           onJumpToFinding(findingId)
         }
       }}
-      className={`ml-2 text-[12px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
+      className={`${spaced ? 'mt-0.5 block w-fit' : 'inline-block'} text-[13px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
     >
       {label}
     </a>
@@ -55,22 +57,22 @@ export function ChartsTable({
         </caption>
         <thead>
           <tr className="border-b border-line bg-wash/70 text-[13px] font-semibold text-ink">
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Financial year
             </th>
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Revenue
             </th>
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Rev. change
             </th>
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Profit / loss
             </th>
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Profit change
             </th>
-            <th scope="col" className="px-3.5 py-2.5 whitespace-nowrap">
+            <th scope="col" className="px-3 py-2.5">
               Margin
             </th>
           </tr>
@@ -79,47 +81,50 @@ export function ChartsTable({
           {model.years.map((col) => {
             const { findingMarkers } = col
             return (
-              <tr key={col.financialYear}>
+              <tr key={col.financialYear} className="align-top">
                 <th
                   scope="row"
-                  className="tabular-nums px-3.5 py-2.5 font-medium whitespace-nowrap text-ink"
+                  className="tabular-nums px-3 py-2.5 font-medium whitespace-nowrap text-ink"
                 >
-                  {col.filingId && onSelectFiling ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectFiling(
-                          col.filingId as string,
-                          col.filingIndex ?? undefined,
-                        )
-                      }
-                      className="cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    >
-                      FY {col.financialYear}
-                    </button>
-                  ) : (
-                    <span>FY {col.financialYear}</span>
-                  )}
+                  <div>
+                    {col.filingId && onSelectFiling ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectFiling(
+                            col.filingId as string,
+                            col.filingIndex ?? undefined,
+                          )
+                        }
+                        className="cursor-pointer font-medium text-ink underline decoration-line underline-offset-4 hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        FY {col.financialYear}
+                      </button>
+                    ) : (
+                      <span>FY {col.financialYear}</span>
+                    )}
+                  </div>
 
                   {col.isRevised ? (
                     findingMarkers.revisedId ? (
                       <TableFindingLink
                         findingId={findingMarkers.revisedId}
                         label="Revised"
+                        spaced
                         onJumpToFinding={onJumpToFinding}
                       />
                     ) : (
-                      <span className="ml-2 text-[12px] font-normal text-muted">
+                      <span className="mt-0.5 block text-[13px] font-normal text-muted">
                         Revised
                       </span>
                     )
                   ) : null}
                 </th>
 
-                <td className="tabular-nums px-3.5 py-2.5 whitespace-nowrap">
+                <td className="tabular-nums px-3 py-2.5">
                   {col.status === 'valid' ? (
                     <div>
-                      <span className="font-semibold text-ink">
+                      <span className="font-semibold whitespace-nowrap text-ink">
                         {col.revenue.display}
                       </span>
                       {col.isLikelyAdjusted && col.revenue.filedDisplay ? (
@@ -128,10 +133,11 @@ export function ChartsTable({
                             findingId={findingMarkers.unitMistakeId}
                             label={`likely (filed ${col.revenue.filedDisplay})`}
                             tone="warning"
+                            spaced
                             onJumpToFinding={onJumpToFinding}
                           />
                         ) : (
-                          <span className="ml-1.5 text-[12px] text-warning-ink">
+                          <span className="mt-0.5 block text-[13px] text-warning-ink">
                             likely (filed {col.revenue.filedDisplay})
                           </span>
                         )
@@ -142,10 +148,11 @@ export function ChartsTable({
                             findingId={findingMarkers.unitMistakeId}
                             label="check unit"
                             tone="warning"
+                            spaced
                             onJumpToFinding={onJumpToFinding}
                           />
                         ) : (
-                          <span className="ml-1.5 text-[12px] font-medium text-warning-ink">
+                          <span className="mt-0.5 block text-[13px] font-medium text-warning-ink">
                             check unit
                           </span>
                         )
@@ -172,15 +179,15 @@ export function ChartsTable({
                   )}
                 </td>
 
-                <td className="tabular-nums px-3.5 py-2.5 whitespace-nowrap text-muted">
+                <td className="tabular-nums px-3 py-2.5 text-muted">
                   {col.revenue.changeDisplay}
                 </td>
 
-                <td className="tabular-nums px-3.5 py-2.5 whitespace-nowrap">
+                <td className="tabular-nums px-3 py-2.5">
                   {col.status === 'valid' ? (
                     <div>
                       <span
-                        className={`font-semibold ${
+                        className={`font-semibold whitespace-nowrap ${
                           col.profit.isLoss ? 'text-loss' : 'text-profit'
                         }`}
                       >
@@ -188,12 +195,12 @@ export function ChartsTable({
                         {col.profit.isLoss ? ' loss' : ''}
                       </span>
                       {col.isLikelyAdjusted && col.profit.filedDisplay ? (
-                        <span className="ml-1.5 text-[12px] text-warning-ink">
+                        <span className="mt-0.5 block text-[13px] text-warning-ink">
                           likely (filed {col.profit.filedDisplay})
                         </span>
                       ) : null}
                       {col.isCheckUnit ? (
-                        <span className="ml-1.5 text-[12px] font-medium text-warning-ink">
+                        <span className="mt-0.5 block text-[13px] font-medium text-warning-ink">
                           check unit
                         </span>
                       ) : null}
@@ -203,11 +210,11 @@ export function ChartsTable({
                   )}
                 </td>
 
-                <td className="tabular-nums px-3.5 py-2.5 whitespace-nowrap text-muted">
+                <td className="tabular-nums px-3 py-2.5 text-muted">
                   {col.profit.changeDisplay}
                 </td>
 
-                <td className="tabular-nums px-3.5 py-2.5 whitespace-nowrap text-muted">
+                <td className="tabular-nums px-3 py-2.5 whitespace-nowrap text-muted">
                   {col.marginDisplay ?? '—'}
                 </td>
               </tr>

@@ -6,9 +6,45 @@ import {
   type StoryView,
 } from '../domain/index.ts'
 import { ChartsTable } from './ChartsTable.tsx'
+import { HATCH_STYLE } from './chartStyles.ts'
 import { DesktopCharts } from './DesktopCharts.tsx'
 import { MobileCharts } from './MobileCharts.tsx'
 import { ViewSwitch } from './ViewSwitch.tsx'
+
+function ChartsLegend({ showLikely }: { showLikely: boolean }) {
+  return (
+    <div
+      aria-label="Chart legend"
+      className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted"
+    >
+      {showLikely ? (
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-3.5 w-3.5 shrink-0 rounded-[2px] border border-navy"
+            style={HATCH_STYLE.revenue}
+          />
+          <span>Likely figure</span>
+        </span>
+      ) : null}
+      <span className="inline-flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block h-3.5 w-3.5 shrink-0 rounded-[2px] bg-profit"
+        />
+        <span>Profit</span>
+      </span>
+      <span className="inline-flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="inline-block h-3.5 w-3.5 shrink-0 rounded-[2px] bg-loss"
+        />
+        <span>Loss</span>
+      </span>
+      <span>Select a bar to see the filing.</span>
+    </div>
+  )
+}
 
 type ChartsSectionProps = {
   story: CompanyStory
@@ -103,6 +139,9 @@ export function ChartsSection({
               />
             ) : (
               <>
+                <ChartsLegend
+                  showLikely={model.years.some((col) => col.isLikelyAdjusted)}
+                />
                 <DesktopCharts
                   model={model}
                   onSelectFiling={onSelectFiling}

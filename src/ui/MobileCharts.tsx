@@ -96,7 +96,7 @@ export function MobileCharts({
   const [showAllYears, setShowAllYears] = useState(false)
 
   return (
-    <div data-testid="mobile-charts" className="space-y-8 sm:hidden">
+    <div data-testid="mobile-charts" className="space-y-8 lg:hidden">
       <MobileMetricList
         title="Revenue"
         years={model.years}

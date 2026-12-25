@@ -13,8 +13,8 @@ function RevenueColumnCell({
   if (col.status !== 'valid' || !col.filingId) {
     return (
       <div className="relative h-[200px] px-1">
-        <div className="absolute inset-x-1 top-[42px] h-[156px]">
-          <div className="absolute inset-x-0 bottom-[6px] text-center text-[12px] text-muted">
+        <div className="absolute inset-x-1 top-[48px] h-[152px]">
+          <div className="absolute inset-x-0 bottom-[6px] text-center text-[13px] text-muted">
             {bar.display}
           </div>
         </div>
@@ -41,7 +41,7 @@ function RevenueColumnCell({
         }
         className="group relative block h-full w-full cursor-pointer rounded-[4px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <div className="absolute inset-x-0 top-[42px] h-[156px]">
+        <div className="absolute inset-x-0 top-[48px] h-[152px]">
           {bar.hasBar ? (
             <div
               className={`absolute inset-x-3 bottom-0 rounded-t-[2px] transition-opacity group-hover:opacity-85 ${
@@ -53,22 +53,22 @@ function RevenueColumnCell({
         </div>
       </button>
 
-      <div className="pointer-events-none absolute inset-x-1 top-[42px] h-[156px]">
+      <div className="pointer-events-none absolute inset-x-1 top-[48px] h-[152px]">
         <div
           className="absolute inset-x-0 text-center"
           style={{ bottom: labelBottom }}
         >
-          <div className="tabular-nums text-[12px] leading-tight font-semibold whitespace-nowrap text-ink">
+          <div className="tabular-nums text-[13px] leading-tight font-semibold whitespace-nowrap text-ink">
             {bar.display}
           </div>
           {col.isLikelyAdjusted && bar.filedDisplay ? (
-            <div className="tabular-nums text-[11px] leading-tight text-warning-ink">
+            <div className="tabular-nums text-[13px] leading-tight text-warning-ink">
               <div>likely</div>
               <div className="whitespace-nowrap">filed {bar.filedDisplay}</div>
             </div>
           ) : null}
           {col.isCheckUnit ? (
-            <div className="text-[11px] leading-tight font-medium text-warning-ink">
+            <div className="text-[13px] leading-tight font-medium text-warning-ink">
               check unit
             </div>
           ) : null}
@@ -87,7 +87,7 @@ export function DesktopRevenuePlot({
   scale: ChartScale
   onSelectFiling?: (filingId: string, filingIndex?: number) => void
 }) {
-  const columnTemplate = `4.5rem repeat(${years.length}, minmax(5.75rem, 1fr))`
+  const columnTemplate = `4.75rem repeat(${years.length}, minmax(6rem, 1fr))`
 
   return (
     <div>
@@ -98,11 +98,11 @@ export function DesktopRevenuePlot({
         style={{ gridTemplateColumns: columnTemplate }}
       >
         <div className="relative h-[200px] pr-2">
-          <div className="relative mt-[42px] h-[156px]">
+          <div className="relative mt-[48px] h-[152px]">
             {scale.ticks.map((tick) => (
               <span
                 key={tick.valueRupees}
-                className="tabular-nums absolute right-2 text-[12px] whitespace-nowrap text-muted"
+                className="tabular-nums absolute right-2 text-[13px] whitespace-nowrap text-muted"
                 style={{
                   bottom: `${tick.offsetPct}%`,
                   transform: 'translateY(50%)',
@@ -118,10 +118,10 @@ export function DesktopRevenuePlot({
           className="relative grid h-[200px]"
           style={{
             gridColumn: `2 / span ${years.length}`,
-            gridTemplateColumns: `repeat(${years.length}, minmax(5.75rem, 1fr))`,
+            gridTemplateColumns: `repeat(${years.length}, minmax(6rem, 1fr))`,
           }}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-[42px] h-[156px]">
+          <div className="pointer-events-none absolute inset-x-0 top-[48px] h-[152px]">
             {scale.ticks.map((tick) => (
               <div
                 key={tick.valueRupees}
