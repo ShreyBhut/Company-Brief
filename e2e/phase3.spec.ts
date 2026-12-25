@@ -1,6 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-24T12:00:00')
+})
+
 test('1440px laptop renders vertical charts, view switch, table toggle, small bars >= 2px, and passes axe', async ({
   page,
 }) => {

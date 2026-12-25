@@ -3,6 +3,10 @@ import { resolve } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-24T12:00:00')
+})
+
 const FIXTURES_DIR = resolve(process.cwd(), 'tests/fixtures')
 
 async function assertHealthyPage(page: Page) {

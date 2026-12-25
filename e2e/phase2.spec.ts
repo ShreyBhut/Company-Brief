@@ -3,6 +3,10 @@ import { resolve } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-24T12:00:00')
+})
+
 test('360px phone layout renders headline figures with no sideways scroll or serious axe issues', async ({
   page,
 }) => {
