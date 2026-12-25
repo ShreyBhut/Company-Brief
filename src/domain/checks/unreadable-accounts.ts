@@ -12,7 +12,7 @@ export function checkUnreadableAccounts(context: CheckContext): FindingDraft[] {
       kind: 'unreadable_accounts_figures',
       group: 'check',
       title: `Unreadable accounts figures for FY ${filing.financialYear}`,
-      found: `Accounts (${filing.id}, filed ${formatDisplayDate(filing.filed)}) for FY ${filing.financialYear} have ${filing.unreadableReasons.join(', ')}.`,
+      found: `Accounts (${filing.id}, filed ${formatDisplayDate(filing.filed)}) for FY ${filing.financialYear} could not be read: ${filing.unreadableReasons.join('; ')}.`,
       did: `Kept FY ${filing.financialYear} on the timeline (not marked as missing accounts) and left its figures out of charts and calculations.`,
       verify: `Check the original unit, revenue, and profit fields in ${filing.id}.`,
       filingIds: [filing.id],

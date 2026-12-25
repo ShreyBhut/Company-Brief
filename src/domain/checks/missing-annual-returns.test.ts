@@ -75,4 +75,32 @@ describe('checkMissingAnnualReturns', () => {
       checkMissingAnnualReturns(buildContext(JSON.stringify(payload))),
     ).toEqual([])
   })
+
+  it('uses singular wording when exactly one annual return is missing', () => {
+    const payload = {
+      company: 'One Missing Return Co',
+      filings: [
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2025-10-12',
+          financial_year: '2024-25',
+          unit: 'lakhs',
+          revenue: 68.5,
+          profit: 5.4,
+        },
+      ],
+    }
+
+    const findings = checkMissingAnnualReturns(
+      buildContext(JSON.stringify(payload), '2026-12-24'),
+    )
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.title).toBe('1 annual return not in this file')
+    expect(findings[0]?.found).toBe(
+      'Annual return for FY 2024-25 is not in this file.',
+    )
+    expect(findings[0]?.did).toContain('this year')
+    expect(findings[0]?.verify).toContain('this year')
+  })
 })

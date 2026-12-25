@@ -399,7 +399,42 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(res.story.storyHeadline).toBe('Revenue was ₹62 L in FY 2023-24')
     expect(res.story.storySentences).toEqual([
       'Set up in July 2023.',
-      'It reported a loss in that year.',
+      'It reported a loss in FY 2023-24.',
+    ])
+  })
+
+  it('names the financial year for a single profitable year of accounts', () => {
+    const payload = {
+      company: 'Single Profit Co',
+      filings: [
+        {
+          id: 'I1',
+          form: 'Incorporation',
+          filed: '2024-04-01',
+          financial_year: null,
+          directors: ['Divya'],
+          capital_inr: 1500000,
+        },
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2025-10-12',
+          financial_year: '2024-25',
+          unit: 'lakhs',
+          revenue: 68.5,
+          profit: 5.4,
+        },
+      ],
+    }
+
+    const res = analyzeFilings(JSON.stringify(payload), 'likely', FIXED_TODAY)
+    expect(res.ok).toBe(true)
+    if (!res.ok) throw new Error(res.error.message)
+
+    expect(res.story.storyHeadline).toBe('Revenue was ₹68.5 L in FY 2024-25')
+    expect(res.story.storySentences).toEqual([
+      'Set up in April 2024.',
+      'It made a profit in FY 2024-25.',
     ])
   })
 })

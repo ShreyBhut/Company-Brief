@@ -35,9 +35,17 @@ describe('parseFilings top-level validation', () => {
     expect(result.error.message.length).toBeGreaterThan(0)
   })
 
-  it('returns invalid_shape error when company or filings is missing', () => {
+  it('returns plain-words invalid_shape error when company or filings is missing', () => {
+    const missingBoth = requireFailure(parseFilings(JSON.stringify({})))
+    expect(missingBoth.error.kind).toBe('invalid_shape')
+    expect(missingBoth.error.message).toBe(
+      'The company name and list of filings are missing.',
+    )
+
     const result = requireFailure(parseFilings(JSON.stringify({ filings: [] })))
     expect(result.error.kind).toBe('invalid_shape')
+    expect(result.error.message).toBe('The company name is missing.')
+    expect(result.error.message).not.toMatch(/\bundefined\b/)
   })
 
   it('parses the sample file with 19 valid records and 0 invalid records', () => {
@@ -86,7 +94,28 @@ describe('parseFilings record-by-record validation traps', () => {
     expect(result.filings).toHaveLength(2)
     expect(result.invalidFilings).toHaveLength(1)
     expect(result.invalidFilings[0]?.id).toBe('F2')
-    expect(result.invalidFilings[0]?.reason).toMatch(/date/i)
+    expect(result.invalidFilings[0]?.reason).toBe(
+      '31/02/2021 is not a real date (use YYYY-MM-DD or DD/MM/YYYY).',
+    )
+  })
+
+  it('explains a missing loan amount in plain words', () => {
+    const payload = {
+      company: 'Loan Trap Co',
+      filings: [
+        {
+          id: 'L1',
+          form: 'Loan registered',
+          filed: '2023-06-15',
+          financial_year: null,
+          lender: 'ICICI Bank',
+        },
+      ],
+    }
+
+    const result = requireSuccess(parseFilings(JSON.stringify(payload)))
+    expect(result.invalidFilings).toHaveLength(1)
+    expect(result.invalidFilings[0]?.reason).toBe('The loan amount is missing.')
   })
 
   it('keeps an Accounts filing with valid id, date, and FY but bad unit, revenue, or profit', () => {

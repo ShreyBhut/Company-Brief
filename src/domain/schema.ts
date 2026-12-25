@@ -1,6 +1,7 @@
 import { z, type ZodError } from 'zod'
 import { MONEY_UNITS, isMoneyUnit, toWholeRupees } from './money.ts'
 import type { DateInputFormat } from './dates.ts'
+import { describeRawValue, formatPlainZodIssues } from './plainErrors.ts'
 import type { ParsedFiling, RawRecord } from './types.ts'
 
 const nonEmptyString = z.string().trim().min(1)
@@ -61,27 +62,32 @@ export type CommonFilingMeta = {
   raw: RawRecord
 }
 
-export function formatZodIssues(error: ZodError): string {
-  return error.issues
-    .map((issue) => {
-      const path = issue.path.length > 0 ? `${issue.path.join('.')}: ` : ''
-      return `${path}${issue.message}`
-    })
-    .join('; ')
+export function formatZodIssues(error: ZodError, form?: string): string {
+  return formatPlainZodIssues(error, form)
 }
 
 function collectUnreadableAccountReasons(raw: RawRecord): string[] {
   const reasons: string[] = []
   if (typeof raw.unit !== 'string' || !isMoneyUnit(raw.unit.trim())) {
-    const shown =
-      typeof raw.unit === 'string' ? `"${raw.unit}"` : String(raw.unit)
-    reasons.push(`unknown unit ${shown} (expected rupees, lakhs, or crores)`)
+    reasons.push(
+      raw.unit === undefined
+        ? 'the unit is missing (expected rupees, lakhs, or crores)'
+        : `the unit (${describeRawValue(raw.unit)}) is not recognised (expected rupees, lakhs, or crores)`,
+    )
   }
   if (typeof raw.revenue !== 'number' || !Number.isFinite(raw.revenue)) {
-    reasons.push(`non-numeric revenue (${String(raw.revenue)})`)
+    reasons.push(
+      raw.revenue === undefined
+        ? 'the revenue is missing'
+        : `the revenue is not a number (${describeRawValue(raw.revenue)})`,
+    )
   }
   if (typeof raw.profit !== 'number' || !Number.isFinite(raw.profit)) {
-    reasons.push(`non-numeric profit (${String(raw.profit)})`)
+    reasons.push(
+      raw.profit === undefined
+        ? 'the profit is missing'
+        : `the profit is not a number (${describeRawValue(raw.profit)})`,
+    )
   }
   return reasons
 }
@@ -196,7 +202,7 @@ export function parseFormSpecificFiling(
     case 'Loan registered':
     case 'Loan repaid': {
       const p = LoanSchema.safeParse(common.raw)
-      if (!p.success) return { reason: formatZodIssues(p.error) }
+      if (!p.success) return { reason: formatZodIssues(p.error, common.form) }
       return {
         filing: {
           ...common,

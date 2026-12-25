@@ -99,7 +99,7 @@ function parseSingleFiling(
         index,
         id,
         form,
-        reason: `Invalid filed date "${filedRaw}" (expected YYYY-MM-DD or DD/MM/YYYY)`,
+        reason: `${filedRaw} is not a real date (use YYYY-MM-DD or DD/MM/YYYY).`,
         raw,
       },
     }
@@ -114,7 +114,7 @@ function parseSingleFiling(
           index,
           id,
           form,
-          reason: `Invalid financial_year "${rawFy}" (expected YYYY-YY)`,
+          reason: `${rawFy} is not a valid financial year (use YYYY-YY, such as 2024-25).`,
           raw,
         },
       }

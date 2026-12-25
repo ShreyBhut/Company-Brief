@@ -19,19 +19,24 @@ export function checkMissingAnnualReturns(
 
   if (missingYears.length === 0) return []
 
+  const isSingle = missingYears.length === 1
   const yearLabels = missingYears.map((y) => `FY ${y}`).join(', ')
   return [
     {
       kind: 'missing_annual_returns',
       group: 'check',
-      title:
-        missingYears.length === 1
-          ? '1 annual return not in this file'
-          : `${missingYears.length} annual returns not in this file`,
-      found: `Annual returns for ${yearLabels} are not in this file.`,
-      did: 'Listed shareholder counts only for years with an Annual return filing, without assuming other years were not filed.',
-      verify:
-        'Confirm whether annual returns for these years were filed separately or omitted from this export.',
+      title: isSingle
+        ? '1 annual return not in this file'
+        : `${missingYears.length} annual returns not in this file`,
+      found: isSingle
+        ? `Annual return for ${yearLabels} is not in this file.`
+        : `Annual returns for ${yearLabels} are not in this file.`,
+      did: isSingle
+        ? 'Listed shareholder counts only for years with an Annual return filing, without assuming this year was not filed.'
+        : 'Listed shareholder counts only for years with an Annual return filing, without assuming other years were not filed.',
+      verify: isSingle
+        ? 'Confirm whether the annual return for this year was filed separately or omitted from this export.'
+        : 'Confirm whether annual returns for these years were filed separately or omitted from this export.',
       filingIds: [],
       financialYears: missingYears,
     },

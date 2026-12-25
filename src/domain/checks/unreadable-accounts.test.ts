@@ -42,8 +42,10 @@ describe('checkUnreadableAccounts', () => {
       filingIds: ['A1'],
       financialYears: ['2021-22'],
     })
-    expect(findings[0]?.found).toContain('unknown unit')
-    expect(findings[0]?.found).toContain('non-numeric revenue')
+    expect(findings[0]?.found).toContain(
+      'the unit ("millions") is not recognised',
+    )
+    expect(findings[0]?.found).toContain('the revenue is not a number ("ten")')
     expect(findings[0]?.did).toMatch(/left its figures out/i)
   })
 })

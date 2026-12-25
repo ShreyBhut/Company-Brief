@@ -75,16 +75,17 @@ export function buildStoryNarrative(params: {
   }
 
   if (params.totalAccountsYears > 0) {
+    const singleFy = params.latestAccounts?.fy
     if (params.lossYears.length === 0) {
       sentences.push(
-        params.totalAccountsYears === 1
-          ? 'It made a profit in that year.'
+        params.totalAccountsYears === 1 && singleFy
+          ? `It made a profit in FY ${singleFy}.`
           : 'It made a profit in every year on file.',
       )
     } else if (params.lossYears.length === params.totalAccountsYears) {
       sentences.push(
-        params.totalAccountsYears === 1
-          ? 'It reported a loss in that year.'
+        params.totalAccountsYears === 1 && singleFy
+          ? `It reported a loss in FY ${singleFy}.`
           : 'It reported a loss in every year on file.',
       )
     } else {
