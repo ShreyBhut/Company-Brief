@@ -106,7 +106,7 @@ export function StorySection({
                 <div
                   className={
                     hasGrowthMultiple
-                      ? 'col-span-2 border-b border-line pb-3.5 sm:col-span-1 sm:border-b-0 sm:pr-4 sm:pb-0 lg:pr-0 lg:pb-6'
+                      ? 'col-span-2 pb-3.5 max-sm:border-b max-sm:border-line sm:col-span-1 sm:pr-4 sm:pb-0 lg:pr-0 lg:pb-6'
                       : 'pr-3 sm:pr-4 lg:pr-0 lg:pb-6'
                   }
                 >

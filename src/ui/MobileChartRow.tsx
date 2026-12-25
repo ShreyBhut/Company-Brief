@@ -10,11 +10,13 @@ function MobileMarkerLink({
   findingId,
   label,
   tone = 'muted',
+  compact = false,
   onJumpToFinding,
 }: {
   findingId: string
   label: string
   tone?: 'muted' | 'warning'
+  compact?: boolean
   onJumpToFinding?: (findingId: string) => void
 }) {
   const colorClass =
@@ -31,7 +33,7 @@ function MobileMarkerLink({
           onJumpToFinding(findingId)
         }
       }}
-      className={`inline-flex min-h-11 items-center px-1 text-[13px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
+      className={`relative z-10 inline-flex min-h-11 items-center text-left text-[13px] leading-tight font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${compact ? '-my-2.5' : 'px-1'} ${colorClass}`}
     >
       {label}
     </a>
@@ -164,8 +166,8 @@ export function MobileChartRow({
   )
 
   return (
-    <div className="border-b border-line/70 py-1">
-      <div className="relative flex min-h-11 items-center py-1">
+    <div className="border-b border-line/70 py-1.5">
+      <div className="relative flex min-h-11 items-center py-0.5">
         <button
           type="button"
           aria-label={bar.ariaLabel}
@@ -178,12 +180,14 @@ export function MobileChartRow({
           className="absolute inset-0 cursor-pointer rounded-[4px] transition-colors hover:bg-wash/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <div className="pointer-events-none relative flex w-full items-center gap-2">
-          <div className="w-[4.5rem] shrink-0">
-            <div className="tabular-nums text-[14px] font-medium whitespace-nowrap text-ink">
+          <div className="w-[4.75rem] shrink-0">
+            <div className="tabular-nums text-[14px] leading-tight font-medium whitespace-nowrap text-ink">
               {col.financialYear}
             </div>
             {col.isRevised && !findingMarkers.revisedId ? (
-              <div className="text-[13px] font-medium text-muted">Revised</div>
+              <div className="text-[13px] leading-tight font-medium text-muted">
+                Revised
+              </div>
             ) : null}
           </div>
 
@@ -212,11 +216,12 @@ export function MobileChartRow({
       </div>
 
       {hasMarkers ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 pl-[5rem]">
+        <div className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-0 pb-0.5">
           {col.isRevised && findingMarkers.revisedId ? (
             <MobileMarkerLink
               findingId={findingMarkers.revisedId}
               label="Revised"
+              compact
               onJumpToFinding={onJumpToFinding}
             />
           ) : null}
@@ -227,6 +232,7 @@ export function MobileChartRow({
                 col.isLikelyAdjusted ? 'Probable unit mistake' : 'Check unit'
               }
               tone="warning"
+              compact
               onJumpToFinding={onJumpToFinding}
             />
           ) : null}
@@ -235,6 +241,7 @@ export function MobileChartRow({
               findingId={findingMarkers.unreadableId}
               label="Check figures"
               tone="warning"
+              compact
               onJumpToFinding={onJumpToFinding}
             />
           ) : null}

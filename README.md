@@ -60,6 +60,6 @@ npm run report   # print the story and findings for a JSON file in the terminal
 
 - **Backend, login, and database** — not needed; files stay private on the reader's device.
 - **Dark theme** — the design is a light annual-report layout.
-- **PDF export** — browsers already print cleanly, and JSON downloads preserve raw and cleaned data.
+- **PDF export** — out of scope for this project.
 - **Comparing multiple companies** — out of scope for this single-company story view.
 - **Chart library & UI kit** — custom bars and native `<dialog>`, `<details>`, and radio inputs keep the bundle small and easy to explain.
