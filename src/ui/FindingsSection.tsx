@@ -21,8 +21,9 @@ export function FindingsSection({
 
   return (
     <section
+      id="findings"
       aria-label="What we found in the data"
-      className="mx-auto max-w-[1040px] px-5 pb-12 sm:px-8 sm:pb-16"
+      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pb-12 sm:px-8 sm:pb-16"
     >
       <div className="pt-2 sm:pt-4">
         <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
@@ -49,7 +50,7 @@ export function FindingsSection({
                       key={finding.id}
                       id={finding.id}
                       tabIndex={-1}
-                      className="scroll-mt-6 border-l-[3px] border-warning py-4 pl-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="scroll-mt-16 border-l-[3px] border-warning py-4 pl-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <h4 className="text-[16px] font-semibold text-ink [overflow-wrap:anywhere] sm:text-[17px]">
                         <KeepUnitsTogether text={finding.title} />

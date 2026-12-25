@@ -13,7 +13,7 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <div className="border-b border-white/15">
-      <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-8">
+      <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-2 px-4 py-1.5 sm:gap-4 sm:px-8">
         <span className="text-[15px] font-medium whitespace-nowrap text-navy-muted">
           Company story
         </span>

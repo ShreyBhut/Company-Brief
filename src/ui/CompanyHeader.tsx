@@ -9,12 +9,12 @@ type CompanyHeaderProps = {
 
 function getCompanyHeadingClass(length: number): string {
   if (length > 100) {
-    return 'font-serif text-[20px] leading-[1.24] font-semibold tracking-[-0.015em] text-white [overflow-wrap:anywhere] sm:text-[26px]'
+    return 'font-serif text-[19px] leading-[1.22] font-semibold tracking-[-0.015em] text-white [overflow-wrap:anywhere] sm:text-[23px]'
   }
   if (length > 60) {
-    return 'font-serif text-[23px] leading-[1.2] font-semibold tracking-[-0.02em] text-white [overflow-wrap:anywhere] sm:text-[31px]'
+    return 'font-serif text-[21px] leading-[1.2] font-semibold tracking-[-0.02em] text-white [overflow-wrap:anywhere] sm:text-[26px]'
   }
-  return 'font-serif text-[28px] leading-[1.14] font-semibold tracking-[-0.02em] text-white [overflow-wrap:anywhere] sm:text-[38px]'
+  return 'font-serif text-[24px] leading-[1.15] font-semibold tracking-[-0.02em] text-white [overflow-wrap:anywhere] sm:text-[30px]'
 }
 
 export function CompanyHeader({
@@ -33,7 +33,7 @@ export function CompanyHeader({
   return (
     <section
       aria-labelledby="company-name"
-      className="mx-auto max-w-[1040px] px-5 pt-6 pb-7 sm:px-8 sm:pt-8 sm:pb-9"
+      className="mx-auto max-w-[1040px] px-5 pt-3.5 pb-4 sm:px-8 sm:pt-4 sm:pb-4.5"
     >
       <div className="min-w-0">
         <h1
@@ -42,15 +42,19 @@ export function CompanyHeader({
         >
           {company}
         </h1>
-        {datesLine ? (
-          <p className="mt-2.5 text-[15px] text-navy-muted sm:text-[16px]">
-            <KeepUnitsTogether text={datesLine} />
-          </p>
-        ) : null}
-        {note ? (
-          <p className="mt-1.5 text-[14px] text-navy-muted [overflow-wrap:anywhere]">
-            {note}
-          </p>
+        {datesLine || note ? (
+          <div className="mt-1.5 flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
+            {datesLine ? (
+              <p className="text-[14px] text-navy-muted sm:text-[15px]">
+                <KeepUnitsTogether text={datesLine} />
+              </p>
+            ) : null}
+            {note ? (
+              <p className="text-[13px] text-navy-muted/90 [overflow-wrap:anywhere] sm:text-[14px]">
+                {note}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </section>

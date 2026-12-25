@@ -21,6 +21,7 @@ import { LedgerSection } from './ui/LedgerSection.tsx'
 import { LoadErrorView } from './ui/LoadErrorView.tsx'
 import { NoFilingsView } from './ui/NoFilingsView.tsx'
 import { OpenFileDialog } from './ui/OpenFileDialog.tsx'
+import { SectionNav, type SectionId } from './ui/SectionNav.tsx'
 import { StorySection } from './ui/StorySection.tsx'
 import { TopBar } from './ui/TopBar.tsx'
 import { downloadJson, downloadRawJson } from './ui/download.ts'
@@ -222,6 +223,10 @@ function AppContent({ today }: { today?: string }) {
     focusTarget('invalid-filings')
   }, [])
 
+  const handleJumpToSection = useCallback((sectionId: SectionId) => {
+    focusTarget(sectionId)
+  }, [])
+
   useEffect(() => {
     const syncHash = () => {
       const hash = window.location.hash.replace(/^#/, '')
@@ -299,9 +304,11 @@ function AppContent({ today }: { today?: string }) {
           />
         ) : (
           <>
+            <SectionNav onNavigate={handleJumpToSection} />
             <StorySection
               story={story}
               onJumpToFinding={handleJumpToFinding}
+              onJumpToFindings={() => handleJumpToSection('findings')}
               onJumpToInvalidFilings={handleJumpToInvalidFilings}
             />
             <ChartsSection

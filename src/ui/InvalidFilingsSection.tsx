@@ -47,7 +47,7 @@ export function InvalidFilingsSection({
       id="invalid-filings"
       tabIndex={-1}
       aria-labelledby="invalid-filings-heading"
-      className="mx-auto max-w-[1040px] scroll-mt-6 px-5 pb-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-8 sm:pb-16"
+      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pb-12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-8 sm:pb-16"
     >
       <div className="pt-2 sm:pt-4">
         <details

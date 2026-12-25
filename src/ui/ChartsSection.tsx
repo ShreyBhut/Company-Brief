@@ -66,8 +66,9 @@ export function ChartsSection({
 
   return (
     <section
+      id="charts"
       aria-label="Revenue and profit"
-      className="mx-auto max-w-[1040px] px-5 pb-8 sm:px-8 sm:pb-11"
+      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pb-8 sm:px-8 sm:pb-11"
     >
       <div className="border-t border-line pt-8 sm:pt-10">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-start">

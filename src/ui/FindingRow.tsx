@@ -213,7 +213,7 @@ export function CollapsibleFindingRow({
       tabIndex={-1}
       open={isOpen}
       onToggle={(event) => onToggle(event.currentTarget.open)}
-      className="group scroll-mt-6 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group scroll-mt-16 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-[16px] font-medium text-ink marker:hidden hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span className="[overflow-wrap:anywhere]">
