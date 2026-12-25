@@ -21,7 +21,12 @@ export type {
   ChartYearColumn,
   FinancialChartsModel,
 } from './charts.ts'
-export { formatDisplayDate, formatMonthYear } from './dates.ts'
+export {
+  compareFinancialYears,
+  formatDisplayDate,
+  formatMonthYear,
+  parseFinancialYear,
+} from './dates.ts'
 export { formatPercent, formatRupees, formatSignedRupees } from './money.ts'
 export { normalizeFilings } from './normalize.ts'
 export {

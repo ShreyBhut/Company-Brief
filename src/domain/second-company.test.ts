@@ -25,6 +25,7 @@ describe('second made-up company fixture (Banyan Looms)', () => {
       firstFullYearFy: '2019-20',
       latestFy: '2023-24',
       multipleDisplay: '3.8×',
+      sinceNote: 'since FY 2019-20',
     })
 
     expect(story.years.map((y) => y.financialYear)).toEqual([

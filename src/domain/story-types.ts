@@ -137,6 +137,7 @@ export type HeadlineMetrics = {
     latestFy: string | null
     multiple: number | null
     multipleDisplay: string | null
+    sinceNote: string | null
   }
 }
 

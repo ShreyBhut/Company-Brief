@@ -200,7 +200,6 @@ export function buildStory(
   const narrative = buildStoryNarrative({
     totalFilings: context.filings.length,
     incorporationDate: context.incorporation?.filed ?? null,
-    isPartFirstYear: skipFirst,
     firstFullYear: firstFull
       ? {
           fy: firstFull.fy,

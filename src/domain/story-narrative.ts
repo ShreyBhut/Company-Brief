@@ -5,7 +5,6 @@ import type { ShareAllotmentSummary } from './story-types.ts'
 export function buildStoryNarrative(params: {
   totalFilings: number
   incorporationDate: string | null
-  isPartFirstYear: boolean
   firstFullYear: {
     fy: string
     revenueRupees: number
@@ -53,24 +52,9 @@ export function buildStoryNarrative(params: {
     headline = `Revenue was ${params.latestAccounts.revenueDisplay} in FY ${params.latestAccounts.fy}`
   }
 
-  if (
-    params.incorporationDate &&
-    hasSpan &&
-    params.firstFullYear &&
-    params.latestAccounts
-  ) {
-    const firstFullTag = params.isPartFirstYear ? ', its first full year,' : ''
-    sentences.push(
-      `Set up in ${formatMonthYear(params.incorporationDate, 'long')}. Revenue growth compares FY ${params.firstFullYear.fy}${firstFullTag} with FY ${params.latestAccounts.fy}.`,
-    )
-  } else if (params.incorporationDate) {
+  if (params.incorporationDate) {
     sentences.push(
       `Set up in ${formatMonthYear(params.incorporationDate, 'long')}.`,
-    )
-  } else if (hasSpan && params.firstFullYear && params.latestAccounts) {
-    const firstFullTag = params.isPartFirstYear ? ', its first full year,' : ''
-    sentences.push(
-      `Revenue growth compares FY ${params.firstFullYear.fy}${firstFullTag} with FY ${params.latestAccounts.fy}.`,
     )
   }
 

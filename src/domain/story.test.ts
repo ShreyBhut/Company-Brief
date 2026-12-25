@@ -169,6 +169,7 @@ describe('SPEC section 6 expected results for the sample', () => {
       latestFy: '2024-25',
       multipleDisplay: '11.7×',
       status: 'computed',
+      sinceNote: 'since FY 2017-18, its first full year',
     })
 
     const fy2017 = story.years.find((y) => y.financialYear === '2017-18')
@@ -274,7 +275,7 @@ describe('SPEC section 6 expected results for the sample', () => {
     const story = buildSampleStory('likely')
     expect(story.storyHeadline).toBe('Revenue grew from ₹96.4 L to ₹11.25 Cr')
     expect(story.storySentences).toEqual([
-      'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
+      'Set up in July 2016.',
       'It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file.',
       'It raised ₹45 L by allotting shares and registered ₹1.2 Cr in loans.',
     ])
@@ -321,8 +322,9 @@ describe('SPEC section 6 expected results for the sample', () => {
     if (!res.ok) throw new Error(res.error.message)
 
     expect(res.story.storyHeadline).toBe('Revenue fell from ₹90 L to ₹45 L')
-    expect(res.story.storySentences[0]).toBe(
-      'Set up in April 2020. Revenue growth compares FY 2020-21 with FY 2021-22.',
+    expect(res.story.storySentences[0]).toBe('Set up in April 2020.')
+    expect(res.story.headlines.growthSinceFirstFullYear.sinceNote).toBe(
+      'since FY 2020-21',
     )
   })
 

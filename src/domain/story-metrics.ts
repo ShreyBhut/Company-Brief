@@ -271,9 +271,13 @@ export function computeHeadlines(
     latestFy: latest?.fy ?? null,
     multiple: null,
     multipleDisplay: null,
+    sinceNote: null,
   }
 
   if (firstFull && latest && firstFull.fy !== latest.fy) {
+    const sinceNote = skipFirst
+      ? `since FY ${firstFull.fy}, its first full year`
+      : `since FY ${firstFull.fy}`
     if (
       !firstFull.comparable ||
       !latest.comparable ||
@@ -285,6 +289,7 @@ export function computeHeadlines(
         latestFy: latest.fy,
         multiple: null,
         multipleDisplay: 'not comparable',
+        sinceNote,
       }
     } else {
       const multiple =
@@ -295,6 +300,7 @@ export function computeHeadlines(
         latestFy: latest.fy,
         multiple,
         multipleDisplay: `${multiple}×`,
+        sinceNote,
       }
     }
   }
