@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import sampleRaw from './data/filings.json?raw'
 
+const TEST_TODAY = '2026-12-24'
+
 function hasExactText(text: string) {
   return (_content: string, element: Element | null) =>
     element?.textContent === text &&
@@ -17,7 +19,7 @@ describe('App', () => {
   })
 
   it('renders the header, story, three headline figures, check list, and footer', () => {
-    render(<App />)
+    render(<App today={TEST_TODAY} />)
 
     expect(screen.getByText('Company story')).toBeInTheDocument()
     expect(
@@ -105,7 +107,7 @@ describe('App', () => {
     Element.prototype.scrollIntoView = function () {}
 
     try {
-      render(<App />)
+      render(<App today={TEST_TODAY} />)
 
       const ledger = screen.getByLabelText('Year by year')
       expect(
@@ -191,7 +193,7 @@ describe('App', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 
-    render(<App />)
+    render(<App today={TEST_TODAY} />)
 
     await user.click(
       screen.getByRole('button', {
@@ -218,7 +220,7 @@ describe('App', () => {
 
   it('switches the whole page between Likely reading and As filed and toggles the data table', async () => {
     const user = userEvent.setup()
-    render(<App />)
+    render(<App today={TEST_TODAY} />)
 
     const likelyRadio = screen.getByRole('radio', { name: 'Likely reading' })
     const filedRadio = screen.getByRole('radio', { name: 'As filed' })
@@ -308,7 +310,7 @@ describe('App', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {})
 
-    render(<App />)
+    render(<App today={TEST_TODAY} />)
 
     await user.click(
       screen.getByRole('button', { name: 'Download filings (JSON)' }),
@@ -368,7 +370,7 @@ describe('App', () => {
         type: 'application/json',
       })
 
-      render(<App />)
+      render(<App today={TEST_TODAY} />)
       await user.click(
         screen.getByRole('button', { name: 'Open another file' }),
       )
@@ -401,7 +403,7 @@ describe('App', () => {
     }
   })
 
-  it('shows only the company name, "No filings yet", and recovery actions for filings: []', async () => {
+  it('shows the company name, "No filings yet", downloads, and recovery actions for filings: []', async () => {
     const user = userEvent.setup()
     const origShowModal = HTMLDialogElement.prototype.showModal
     const origClose = HTMLDialogElement.prototype.close
@@ -413,7 +415,7 @@ describe('App', () => {
     }
 
     try {
-      render(<App />)
+      render(<App today={TEST_TODAY} />)
       await user.click(
         screen.getByRole('button', { name: 'Open another file' }),
       )
@@ -426,6 +428,17 @@ describe('App', () => {
       ).toBeInTheDocument()
       expect(
         screen.getByRole('heading', { name: 'No filings yet' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Download filings (JSON)' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Download original JSON' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('button', {
+          name: 'Download cleaned data and findings (JSON)',
+        }),
       ).toBeInTheDocument()
       expect(
         screen.queryByLabelText('Headline figures'),
@@ -460,7 +473,7 @@ describe('App', () => {
     Element.prototype.scrollIntoView = function () {}
 
     try {
-      render(<App />)
+      render(<App today={TEST_TODAY} />)
       await user.click(
         screen.getByRole('button', { name: 'Open another file' }),
       )
@@ -489,6 +502,57 @@ describe('App', () => {
     }
   })
 
+  it('uses the device local date when no today prop is passed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(2026, 11, 25, 12, 0, 0))
+      const user = userEvent.setup()
+      const origShowModal = HTMLDialogElement.prototype.showModal
+      const origClose = HTMLDialogElement.prototype.close
+      HTMLDialogElement.prototype.showModal = function () {
+        this.setAttribute('open', '')
+      }
+      HTMLDialogElement.prototype.close = function () {
+        this.removeAttribute('open')
+      }
+
+      try {
+        render(<App />)
+        await user.click(
+          screen.getByRole('button', { name: 'Open another file' }),
+        )
+        const payload = JSON.stringify({
+          company: 'Today Filing Co',
+          filings: [
+            {
+              id: 'T1',
+              form: 'Incorporation',
+              filed: '2026-12-25',
+              financial_year: null,
+              directors: ['Asha'],
+              capital_inr: 100000,
+            },
+          ],
+        })
+        await user.upload(
+          screen.getByLabelText('Choose JSON file'),
+          new File([payload], 'today.json', { type: 'application/json' }),
+        )
+        expect(
+          await screen.findByRole('heading', { name: 'Today Filing Co' }),
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByText(/Filing dated in the future/),
+        ).not.toBeInTheDocument()
+      } finally {
+        HTMLDialogElement.prototype.showModal = origShowModal
+        HTMLDialogElement.prototype.close = origClose
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('replaces the previous company with the dedicated error panel on failed loads', async () => {
     const user = userEvent.setup()
     const origShowModal = HTMLDialogElement.prototype.showModal
@@ -501,7 +565,7 @@ describe('App', () => {
     }
 
     try {
-      render(<App />)
+      render(<App today={TEST_TODAY} />)
       await user.click(
         screen.getByRole('button', { name: 'Open another file' }),
       )

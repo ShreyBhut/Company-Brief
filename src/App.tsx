@@ -25,7 +25,13 @@ import { StorySection } from './ui/StorySection.tsx'
 import { TopBar } from './ui/TopBar.tsx'
 import { downloadJson, downloadRawJson } from './ui/download.ts'
 
-const FIXED_TODAY = '2026-12-24'
+function getLocalTodayIso(): string {
+  const now = new Date()
+  const year = String(now.getFullYear()).padStart(4, '0')
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 
 type LoadedSource = {
   rawText: string
@@ -55,7 +61,8 @@ function focusTarget(elementId: string): void {
   }
 }
 
-function AppContent() {
+function AppContent({ today }: { today?: string }) {
+  const activeToday = today ?? getLocalTodayIso()
   const [source, setSource] = useState<LoadedSource>(SAMPLE_SOURCE)
   const [directError, setDirectError] = useState<{
     error: ParseError
@@ -78,8 +85,8 @@ function AppContent() {
     if (directError) {
       return { ok: false as const, error: directError.error }
     }
-    return analyzeFilings(source.rawText, view, FIXED_TODAY)
-  }, [directError, source.rawText, view])
+    return analyzeFilings(source.rawText, view, activeToday)
+  }, [directError, source.rawText, view, activeToday])
 
   const resetUiForNewSource = useCallback((invalidCount: number) => {
     setView(DEFAULT_VIEW)
@@ -94,7 +101,7 @@ function AppContent() {
 
   const applyLoadedSource = useCallback(
     (next: LoadedSource) => {
-      const checked = analyzeFilings(next.rawText, DEFAULT_VIEW, FIXED_TODAY)
+      const checked = analyzeFilings(next.rawText, DEFAULT_VIEW, activeToday)
       const invalidCount = checked.ok ? checked.story.invalidFilings.length : 0
       setDirectError(null)
       setSource(next)
@@ -109,7 +116,7 @@ function AppContent() {
         setStatusMessage('')
       }
     },
-    [resetUiForNewSource],
+    [activeToday, resetUiForNewSource],
   )
 
   const handleLoadText = useCallback(
@@ -259,7 +266,7 @@ function AppContent() {
         <TopBar
           onOpenFile={() => setOpenFileOpen(true)}
           onDownloadRaw={handleDownloadRaw}
-          showDownload={result.ok && !isEmptyFilings}
+          showDownload={result.ok}
         />
         {story ? (
           <CompanyHeader
@@ -329,7 +336,7 @@ function AppContent() {
 
       <Footer
         isSample={source.isSample && result.ok}
-        showDownloads={result.ok && !isEmptyFilings}
+        showDownloads={result.ok}
         onDownloadRaw={handleDownloadRaw}
         onDownloadCleaned={handleDownloadCleaned}
       />
@@ -355,11 +362,11 @@ function AppContent() {
   )
 }
 
-export function App() {
+export function App({ today }: { today?: string }) {
   const [resetKey, setResetKey] = useState(0)
   return (
     <ErrorBoundary onResetToSample={() => setResetKey((k) => k + 1)}>
-      <AppContent key={resetKey} />
+      <AppContent key={resetKey} today={today} />
     </ErrorBoundary>
   )
 }
