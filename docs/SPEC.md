@@ -105,25 +105,25 @@ Why "likely" is the default: shown raw, the chart tells a business owner that re
 ## 7. Page
 Principles: answer first; every number traces to a filing; never correct silently; calm, records-office look.
 
-**A. Top bar.** "Company story" (no FileSure logo), "Open another file", "Download filings (JSON)".
+**A. Top bar.** "Company story" (no FileSure logo), "Open another file", "Download filings (JSON)" on a compact deep navy band.
 
-**B. Company header.** Name. "Incorporated 11 Jul 2016. Latest accounts: FY 2024-25." The file's `note` as a visible label.
+**B. Company header.** Name, compactly paired with "Incorporated 11 Jul 2016. Latest accounts: FY 2024-25." and the file's `note` as a visible label, continuing the same short navy band.
 
-**C. The story in a minute.** Open with one large serif headline built from the data (for the sample: `Revenue grew from ₹96.4 L to ₹11.25 Cr`; also handles revenue falling, staying flat, or a single year), without repeating the full company name. Below it in smaller body type: 2 to 4 plain sentences from templates and data (when it began, profit and loss, money raised or borrowed). Followed by one clearly marked list of the check problems, one short line each, in the warning colour. For the sample:
+**Sticky section navigation.** A slim sticky bar right below the navy band with four single-line links: **Story**, **Charts**, **Year by year**, **Findings**. It highlights the active section, works on phones without sideways scroll, and every in-page jump target (including single findings and years) leaves space so it lands below the bar.
+
+**C. The story in a minute.** Open with one large serif headline built from the data (for the sample: `Revenue grew from ₹96.4 L to ₹11.25 Cr`; also handles revenue falling, staying flat, or a single year), without repeating the full company name. Below it in smaller body type: 2 to 3 plain sentences from templates and data (when it began, profit and loss, money raised or borrowed). Put the growth-comparison note under the Revenue growth figure instead of inside the prose. For the sample:
 > **Revenue grew from ₹96.4 L to ₹11.25 Cr**
-> Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25. It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file. It raised ₹45 L by allotting shares and registered ₹1.2 Cr in loans.
->
-> **4 things to check**
-> - Probable unit mistake in FY 2023-24
-> - Loan repayment filed before registration (Sample Bank)
-> - No accounts in this file for FY 2020-21
-> - 6 annual returns not in this file
+> Set up in July 2016. It made a loss in FY 2016-17 and FY 2019-20, and a profit in every other year on file. It raised ₹45 L by allotting shares and registered ₹1.2 Cr in loans.
 
-Alongside (on laptop) or right after the story (on phone): three large figures — latest revenue with its change (naming the compared year, and "likely figure" when it applies), latest profit, and revenue growth since the first full year ("Revenue growth"). At 1440×900 the headline, story, check list and all three figures are visible without scrolling. At 390×844 the headline and opening story sentences are visible without scrolling.
+Directly under the prose: a single row of three large figures on laptop and tablet (on phones, latest revenue takes its own row above profit and revenue growth side by side) — latest revenue with its change (naming the compared year, and "likely figure" when it applies), latest profit, and revenue growth since the first full year ("Revenue growth", with e.g. `since FY 2017-18, its first full year`). Small trend bars sit under revenue and profit, showing at most the latest 10 years with the first and last year labelled, losses in red, missing years left blank, and likely figures using the same striped pattern as the charts.
+
+Below the figures: "4 things to check" as a compact 2-column grid (1 column on phones) with an icon, short title, year label, and arrow on each item — no underlined links. When more than 4 check findings exist, show at most 4 items followed by "N more to check" linking to Findings.
+
+At 1200×750 (and 1440×900) the navy band, sticky bar, headline, prose, all three figures with trend bars, and check grid are visible without scrolling. At 390×844 the headline and opening story sentences are visible without scrolling.
 
 **D. Revenue and profit.** Two charts sharing the same year columns: revenue bars from zero, and profit or loss bars around a zero line. No dual axis. The view switch. An empty year keeps its place, labelled "No accounts". The suspect bar is hatched; the revised year is marked. Click, tap or Enter on a bar opens the filing. Under 1024px each chart becomes horizontal rows with every value printed. Offer "View as table".
 
-**E. Year by year.** Oldest first, a ledger with one row for every FY from incorporation to the latest year with any filing, including empty ones: events in plain words with filing dates; revenue and profit with the change from the previous year (describe loss-to-profit changes in words; after a gap, name the year compared); links to findings.
+**E. Year by year.** Oldest first, a vertical timeline with a continuous rail and a node per year (solid navy for accounts, accent for revised, hatched for likely unit, dashed hollow ring for missing accounts) from incorporation to the latest year with any filing, including empty ones. No underlined links: each event, accounts filing, superseded filing, and annual return is a clickable row with an icon per event type, hover colour, and small arrow. Grouped director changes list each director as a clickable row under the shared filing date. Markers appear as small tinted tags. Revenue and profit sit side by side with up or down arrows, change wording, and margin. Missing years are visibly empty inside a dashed block.
 
 **F. What we found in the data.** The three groups. Each item shows title, what we found, what we did, what to verify, and "View filing".
 
@@ -132,35 +132,40 @@ Alongside (on laptop) or right after the story (on phone): three large figures �
 **Filing viewer.** A `<dialog>`: side panel on laptop, bottom sheet on phone. Fields as filed, then converted values. Esc and backdrop close it, and focus returns to what opened it.
 
 ## 8. Look
-Design our own calm, confident look, like a well-made annual report — do not imitate filesure.in. Put the top bar and company header on a deep navy band with white text, and keep the rest of the page on warm off-white paper. The story opens with a large serif headline followed by smaller body prose, a clearly marked warning list for things to check, and three large headline figures in the right margin on laptop (and a compact row on phone). Use spacing, type size and thin rules to show what matters, not boxes everywhere. Palette (all text pairs WCAG AA accessible):
+Design our own calm, confident look, like a well-made annual report — do not imitate filesure.in. Put the top bar and company header on a short deep navy band with white text, place the slim sticky section nav right below it, and keep the rest of the page on warm off-white paper. The story opens with a large serif headline followed by concise body prose, a 3-figure row with mini trend bars beneath it, and a compact warning grid for things to check. Use spacing, type size, subtle tinted rows, and thin rules to show what matters, not heavy shadows or loud boxes. Palette (all text pairs WCAG AA accessible):
 - header band: deep navy `#14213D` with `#FFFFFF` primary text and `#D7DFEC` secondary text
 - body: ink `#111C33`, muted `#525B6C`, surface `#FCFBF8`, wash `#F3F1EC`, line `#E2DFD7`
 - accent `#1B49C8`, profit `#0F7653`, loss `#B42318`, warning `#9A3C06` on `#FFF8E6`
 - Source Serif 4 (self-hosted) for the company name and story headline; Inter (self-hosted) for everything else; `tabular-nums` for figures
 
-The one memorable idea is the **year column**: the charts and the ledger are organised around the same years, so a gap or a doubtful year is impossible to miss. Keep everything else quiet.
+The one memorable idea is the **year column**: the charts and the vertical timeline are organised around the same years, so a gap or a doubtful year is impossible to miss. Keep everything else quiet.
 - 4px spacing scale, one corner radius, thin rules instead of shadows, content width about 1040px, text left aligned
-- No gradients, no grid of identical rounded cards, no generic dashboard cards, no all-caps labels above headings, no emoji, no scroll-in animations
+- No gradients, no heavy shadows, no grid of identical rounded cards, no generic dashboard cards, no all-caps labels above headings, no emoji, no scroll-in animations
 - Body text at least 16px on phones, tap targets at least 44px, no sideways scroll at 360px
 - Light theme only; subtle motion only in response to the reader; none under `prefers-reduced-motion`
 - Plain words for a business owner. Explain an accounting term where it first appears. Never accuse the company of anything.
 
 ```
-Laptop                                     Phone
+Laptop (1200x750 / 1440px)                 Phone (360-390px)
 ========================================== ==================================
 [Company story]      [Open] [Download]     [Company story]   [Open] [Download]
-Name (serif, white on deep navy)           Name (serif, white on deep navy)
-Incorporated…  Latest accounts…  Note      Incorporated…
-========================================== ==================================
-Story headline (serif)    | Latest revenue Story headline (serif)
-Story prose               |                Story prose
-                          | Latest profit
-[4 things to check list]  |                Latest rev | Profit | Rev growth
-                          | Revenue growth [4 things to check list]
+Name (serif, white on short deep navy)     Name (serif, white on navy)
+Incorporated…  Latest accounts…  Note      Incorporated…  Note
+------------------------------------------ ----------------------------------
+[Story] [Charts] [Year by year] [Findings] [Story] [Charts] [Year by year] [Findings]
+------------------------------------------ ----------------------------------
+Story headline (serif)                     Story headline (serif)
+Story prose (3 short sentences)            Story prose (3 short sentences)
+------------------------------------------ ----------------------------------
+Latest rev | Latest profit | Rev growth    Latest revenue + mini trend bars
+[trend]    | [trend]       | since FY…     Profit + [trend] | Rev growth
+------------------------------------------ ----------------------------------
+[Check 1   FY…] [Check 2   FY…]            [Check 1   FY…]
+[Check 3   FY…] [Check 4   FY…]            [Check 2   FY…] (up to 4)
 [ Revenue: one column per year ]           FY  ▇▇▇▇▇  ₹value
 [ Profit:  same columns, zero line ]       (rows, one per year)
-FY 2016-17 | events | figures              FY 2016-17
-FY 2017-18 | events | figures                events, figures
+• FY 2016-17 [tag] | events -> | rev prof  • FY 2016-17 [tag]
+◦ FY 2020-21 (dashed empty)    | missing     events ->  |  rev | prof
 What we found                              What we found
 ```
 
