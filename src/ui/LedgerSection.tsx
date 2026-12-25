@@ -1,5 +1,9 @@
 import { ChevronRight } from 'lucide-react'
-import type { CompanyStory } from '../domain/index.ts'
+import {
+  buildChartModel,
+  type ChartYearColumn,
+  type CompanyStory,
+} from '../domain/index.ts'
 import { LedgerRow } from './LedgerRow.tsx'
 
 export const COLLAPSED_YEARS_THRESHOLD = 12
@@ -32,6 +36,10 @@ export function LedgerSection({
     : story.years
   const firstEarlier = earlierYears[0]?.financialYear
   const lastEarlier = earlierYears[earlierYears.length - 1]?.financialYear
+  const chartModel = buildChartModel(story.years, story.findings)
+  const chartByFy = new Map<string, ChartYearColumn>(
+    chartModel.years.map((col) => [col.financialYear, col]),
+  )
 
   return (
     <section
@@ -76,6 +84,7 @@ export function LedgerSection({
                     <LedgerRow
                       key={row.financialYear}
                       row={row}
+                      chartColumn={chartByFy.get(row.financialYear)}
                       findings={story.findings}
                       onSelectFiling={onSelectFiling}
                       onJumpToFinding={onJumpToFinding}
@@ -90,6 +99,7 @@ export function LedgerSection({
                 <LedgerRow
                   key={row.financialYear}
                   row={row}
+                  chartColumn={chartByFy.get(row.financialYear)}
                   findings={story.findings}
                   onSelectFiling={onSelectFiling}
                   onJumpToFinding={onJumpToFinding}
