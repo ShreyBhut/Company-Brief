@@ -76,7 +76,7 @@ export function YearMarkers({
             event.preventDefault()
             onJumpToFinding(finding.id)
           }}
-          className={`inline-flex min-h-6 items-center text-[13px] font-medium underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+          className={`inline-flex min-h-11 items-center text-[13px] font-medium underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-6 ${
             finding.group === 'check'
               ? 'text-warning-ink decoration-warning/50 hover:decoration-warning'
               : 'text-accent decoration-accent/45 hover:decoration-accent'
@@ -173,7 +173,7 @@ export function LedgerFigures({
           event.preventDefault()
           onJumpToFinding(missingAccountsFinding.id)
         }}
-        className="text-[15px] text-warning-ink underline decoration-warning/50 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center text-[15px] text-warning-ink underline decoration-warning/50 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-0"
       >
         No accounts in this file
       </a>

@@ -26,7 +26,7 @@ function CheckList({
           ? '1 thing to check'
           : `${findings.length} things to check`}
       </h3>
-      <ul className="mt-2 space-y-1.5 text-[14px] leading-snug text-warning-ink sm:text-[15px]">
+      <ul className="mt-1.5 text-[14px] leading-snug text-warning-ink sm:text-[15px]">
         {findings.map((finding) => (
           <li key={finding.id}>
             <a
@@ -37,7 +37,7 @@ function CheckList({
                   onJumpToFinding(finding.id)
                 }
               }}
-              className="inline-block py-1 underline decoration-warning/45 underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center py-1 underline decoration-warning/45 underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-9"
             >
               <KeepUnitsTogether text={finding.title} />
             </a>
@@ -94,19 +94,27 @@ export function StorySection({
             className="border-y border-line py-3.5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-y-0 lg:border-l lg:border-l-line lg:py-0 lg:pl-10"
           >
             <div
-              className={`grid divide-x divide-line lg:grid-cols-1 lg:divide-x-0 lg:divide-y ${
-                hasGrowthMultiple ? 'grid-cols-3' : 'grid-cols-2'
+              className={`grid grid-cols-2 lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:divide-line ${
+                hasGrowthMultiple
+                  ? 'sm:grid-cols-3 sm:divide-x sm:divide-line'
+                  : 'divide-x divide-line'
               }`}
             >
               {headlines.latestRevenue ? (
-                <div className="pr-2 lg:pr-0 lg:pb-6">
-                  <div className="text-[12px] text-muted sm:text-[14px]">
+                <div
+                  className={
+                    hasGrowthMultiple
+                      ? 'col-span-2 border-b border-line pb-3.5 sm:col-span-1 sm:border-b-0 sm:pr-4 sm:pb-0 lg:pr-0 lg:pb-6'
+                      : 'pr-3 sm:pr-4 lg:pr-0 lg:pb-6'
+                  }
+                >
+                  <div className="text-[13px] text-muted sm:text-[14px]">
                     Latest revenue
                   </div>
-                  <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
+                  <div className="tabular-nums mt-1 text-[28px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink sm:text-[24px] lg:mt-1.5 lg:text-[42px]">
                     {headlines.latestRevenue.amountDisplay}
                   </div>
-                  <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
+                  <div className="mt-1.5 text-[13px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
                     <KeepUnitsTogether
                       text={headlines.latestRevenue.changeNote}
                     />
@@ -116,15 +124,17 @@ export function StorySection({
 
               {headlines.latestProfit ? (
                 <div
-                  className={`${
-                    hasGrowthMultiple ? 'px-2' : 'pl-3'
-                  } lg:px-0 lg:py-6`}
+                  className={
+                    hasGrowthMultiple
+                      ? 'pt-3.5 pr-3 sm:px-4 sm:pt-0 lg:px-0 lg:py-6'
+                      : 'pl-3 sm:pl-4 lg:px-0 lg:py-6'
+                  }
                 >
-                  <div className="text-[12px] text-muted sm:text-[14px]">
+                  <div className="text-[13px] text-muted sm:text-[14px]">
                     Latest profit
                   </div>
                   <div
-                    className={`tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px] ${
+                    className={`tabular-nums mt-1 text-[22px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap sm:text-[24px] lg:mt-1.5 lg:text-[42px] ${
                       headlines.latestProfit.isLoss
                         ? 'text-loss'
                         : 'text-profit'
@@ -132,22 +142,22 @@ export function StorySection({
                   >
                     {headlines.latestProfit.amountDisplay}
                   </div>
-                  <div className="mt-1.5 text-[12px] leading-snug whitespace-nowrap text-muted sm:mt-2 sm:text-[14px]">
+                  <div className="mt-1.5 text-[13px] leading-snug whitespace-nowrap text-muted sm:mt-2 sm:text-[14px]">
                     FY {headlines.latestProfit.fy}
                   </div>
                 </div>
               ) : null}
 
               {hasGrowthMultiple ? (
-                <div className="pl-2 lg:pt-6 lg:pl-0">
-                  <div className="text-[12px] text-muted sm:text-[14px]">
+                <div className="border-l border-line pt-3.5 pl-3 sm:border-l-0 sm:pt-0 sm:pl-4 lg:pt-6 lg:pl-0">
+                  <div className="text-[13px] text-muted sm:text-[14px]">
                     Revenue growth
                   </div>
-                  <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
+                  <div className="tabular-nums mt-1 text-[22px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink sm:text-[24px] lg:mt-1.5 lg:text-[42px]">
                     {headlines.growthSinceFirstFullYear.multipleDisplay}
                   </div>
                   {headlines.growthSinceFirstFullYear.firstFullYearFy ? (
-                    <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
+                    <div className="mt-1.5 text-[13px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
                       since{' '}
                       <span className="whitespace-nowrap">
                         FY {headlines.growthSinceFirstFullYear.firstFullYearFy}
@@ -175,7 +185,7 @@ export function StorySection({
                       onJumpToInvalidFilings()
                     }
                   }}
-                  className="inline-flex min-h-7 items-center text-[15px] font-semibold text-warning underline decoration-warning/45 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[16px]"
+                  className="inline-flex min-h-11 items-center text-[15px] font-semibold text-warning underline decoration-warning/45 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[16px]"
                 >
                   {invalidCount === 1
                     ? "1 filing couldn't be read"

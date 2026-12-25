@@ -26,7 +26,7 @@ function EventLine({
         <button
           type="button"
           onClick={() => onSelectFiling(single.filingId, single.filingIndex)}
-          className="cursor-pointer text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px]"
+          className="inline-flex min-h-11 cursor-pointer items-center py-1 text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px] lg:min-h-0 lg:py-0"
         >
           Filed {event.filedDisplay}: {single.label}
         </button>
@@ -43,7 +43,7 @@ function EventLine({
           <button
             type="button"
             onClick={() => onSelectFiling(item.filingId, item.filingIndex)}
-            className="cursor-pointer text-left font-medium text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 cursor-pointer items-center py-1 text-left font-medium text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-0 lg:py-0"
           >
             {item.label}
           </button>
@@ -92,7 +92,7 @@ export function LedgerRow({
 
       <div className="min-w-0">
         {hasAnyItem ? (
-          <ul className="space-y-2">
+          <ul className="space-y-0.5 lg:space-y-2">
             {visibleEvents.map((event) => (
               <EventLine
                 key={`${event.kind}-${event.filed}-${event.filingIds.join('-')}`}
@@ -134,7 +134,7 @@ export function LedgerRow({
                   onClick={() =>
                     onSelectFiling(accounts.filingId, accounts.filingIndex)
                   }
-                  className="cursor-pointer text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px]"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-1 text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px] lg:min-h-0 lg:py-0"
                 >
                   {accounts.isRevised ? 'Revised accounts' : 'Accounts'} filed{' '}
                   {accounts.filedDisplay}
@@ -147,7 +147,7 @@ export function LedgerRow({
                 <button
                   type="button"
                   onClick={() => onSelectFiling(sup.filingId, sup.filingIndex)}
-                  className="cursor-pointer text-left text-[15px] leading-snug text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[14px]"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-1 text-left text-[15px] leading-snug text-muted underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[14px] lg:min-h-0 lg:py-0"
                 >
                   Earlier accounts filed {sup.filedDisplay} (replaced)
                 </button>
@@ -169,7 +169,7 @@ export function LedgerRow({
                       shareholders.filingIndex,
                     )
                   }
-                  className="cursor-pointer text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px]"
+                  className="inline-flex min-h-11 cursor-pointer items-center py-1 text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px] lg:min-h-0 lg:py-0"
                 >
                   Annual return filed {shareholders.filedDisplay}:{' '}
                   {shareholders.count}{' '}
