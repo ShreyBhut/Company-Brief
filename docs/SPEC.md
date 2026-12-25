@@ -115,13 +115,13 @@ Principles: answer first; every number traces to a filing; never correct silentl
 >
 > **4 things to check**
 > - Probable unit mistake in FY 2023-24
-> - Loan repayment filed before registration (Axis Bank)
+> - Loan repayment filed before registration (Sample Bank)
 > - No accounts in this file for FY 2020-21
 > - 6 annual returns not in this file
 
 Alongside (on laptop) or right after the story (on phone): three large figures — latest revenue with its change (naming the compared year, and "likely figure" when it applies), latest profit, and revenue growth since the first full year ("Revenue growth"). At 1440×900 the headline, story, check list and all three figures are visible without scrolling. At 390×844 the headline and opening story sentences are visible without scrolling.
 
-**D. Revenue and profit.** Two charts sharing the same year columns: revenue bars from zero, and profit or loss bars around a zero line. No dual axis. The view switch. An empty year keeps its place, labelled "No accounts". The suspect bar is hatched; the revised year is marked. Click, tap or Enter on a bar opens the filing. Under 640px each chart becomes horizontal rows with every value printed. Offer "View as table".
+**D. Revenue and profit.** Two charts sharing the same year columns: revenue bars from zero, and profit or loss bars around a zero line. No dual axis. The view switch. An empty year keeps its place, labelled "No accounts". The suspect bar is hatched; the revised year is marked. Click, tap or Enter on a bar opens the filing. Under 1024px each chart becomes horizontal rows with every value printed. Offer "View as table".
 
 **E. Year by year.** Oldest first, a ledger with one row for every FY from incorporation to the latest year with any filing, including empty ones: events in plain words with filing dates; revenue and profit with the change from the previous year (describe loss-to-profit changes in words; after a gap, name the year compared); links to findings.
 
