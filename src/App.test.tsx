@@ -45,18 +45,46 @@ describe('App', () => {
       }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(
-        hasExactText(
-          'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
-        ),
-      ),
+      screen.getByText(hasExactText('Set up in July 2016.')),
     ).toBeInTheDocument()
+
+    const nav = screen.getByRole('navigation', { name: 'Page sections' })
+    expect(within(nav).getByRole('link', { name: 'Story' })).toHaveAttribute(
+      'href',
+      '#story',
+    )
+    expect(within(nav).getByRole('link', { name: 'Charts' })).toHaveAttribute(
+      'href',
+      '#charts',
+    )
+    expect(
+      within(nav).getByRole('link', { name: 'Year by year' }),
+    ).toHaveAttribute('href', '#year-by-year')
+    expect(within(nav).getByRole('link', { name: 'Findings' })).toHaveAttribute(
+      'href',
+      '#findings',
+    )
 
     const headlines = screen.getByLabelText('Headline figures')
     expect(within(headlines).getByText('₹11.25 Cr')).toBeInTheDocument()
     expect(within(headlines).getByText('₹1.02 Cr')).toBeInTheDocument()
     expect(within(headlines).getByText('11.7×')).toBeInTheDocument()
     expect(within(headlines).getByText('Revenue growth')).toBeInTheDocument()
+    expect(
+      within(headlines).getByText(
+        hasExactText('since FY 2017-18, its first full year'),
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(headlines).getByRole('figure', {
+        name: 'Revenue trend from FY 2016-17 to FY 2024-25',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(headlines).getByRole('figure', {
+        name: 'Profit and loss trend from FY 2016-17 to FY 2024-25',
+      }),
+    ).toBeInTheDocument()
 
     expect(screen.getByText('4 things to check')).toBeInTheDocument()
     const checkList = screen.getByLabelText('Things to check')
@@ -65,6 +93,11 @@ describe('App', () => {
         name: 'Probable unit mistake in FY 2023-24',
       }),
     ).toHaveAttribute('href', '#finding-unit_mistake-2023-24')
+    expect(
+      within(checkList).getByText('6 years between FY 2018-19 and FY 2024-25'),
+    ).toBeInTheDocument()
+    expect(within(checkList).getAllByText('FY 2023-24')).toHaveLength(1)
+    expect(within(checkList).getAllByText('FY 2020-21')).toHaveLength(1)
 
     expect(
       screen.getByRole('heading', { name: 'Revenue and profit' }),
@@ -235,7 +268,18 @@ describe('App', () => {
       screen.getAllByText(
         hasExactText('Not compared: FY 2016-17 was a part year'),
       ),
-    ).toHaveLength(2)
+    ).toHaveLength(1)
+    const fy2023Row = within(screen.getByLabelText('Year by year'))
+      .getByText('FY 2023-24', { selector: 'div' })
+      .closest('li')
+    expect(fy2023Row?.textContent).not.toContain('(likely figure)')
+    expect(fy2023Row?.textContent).toContain('+40% vs FY 2022-23')
+    const fy2024Row = within(screen.getByLabelText('Year by year'))
+      .getByText('FY 2024-25', { selector: 'div' })
+      .closest('li')
+    expect(fy2024Row?.textContent).toContain(
+      '+26% vs FY 2023-24 (likely figure)',
+    )
     expect(
       screen.getAllByText(hasExactText('likely, filed ₹8.91 L')).length,
     ).toBeGreaterThan(0)

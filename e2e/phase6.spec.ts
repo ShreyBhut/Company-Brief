@@ -57,11 +57,11 @@ test('1440px laptop: CSP headers active with no console errors, legend updates, 
     legend.getByText('Select a bar to see the filing.'),
   ).toBeVisible()
 
-  // FY 2017-18 shows part-year note for both revenue and profit
+  // FY 2017-18 shows part-year note once across both columns
   const fy2017 = page.locator('#year-2017-18')
   await expect(
     fy2017.getByText('Not compared: FY 2016-17 was a part year'),
-  ).toHaveCount(2)
+  ).toHaveCount(1)
 
   // All table columns fit at 1440px with zero horizontal scroll inside the table wrapper
   await page.getByRole('button', { name: 'View as table' }).click()

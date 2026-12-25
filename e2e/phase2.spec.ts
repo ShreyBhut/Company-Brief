@@ -42,9 +42,7 @@ test('390x844 phone shows the story headline and opening sentence without scroll
   const headline = page.getByRole('heading', {
     name: 'Revenue grew from ₹96.4 L to ₹11.25 Cr',
   })
-  const openingSentence = page.getByText(
-    'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
-  )
+  const openingSentence = page.getByText('Set up in July 2016.')
 
   await expect(headline).toBeVisible()
   await expect(openingSentence).toBeVisible()
@@ -59,6 +57,34 @@ test('390x844 phone shows the story headline and opening sentence without scroll
   expect(
     (openingBox?.y ?? 9999) + (openingBox?.height ?? 9999),
   ).toBeLessThanOrEqual(844)
+
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  )
+  expect(hasHorizontalOverflow).toBe(false)
+})
+
+test('1200x750 laptop shows navy band, sticky nav, story, figures with trend bars, and check grid without scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 })
+  await page.goto('/')
+
+  const nav = page.getByRole('navigation', { name: 'Page sections' })
+  const storySummary = page.locator('[aria-label="Company story summary"]')
+  const headlineFigures = page.locator('[aria-label="Headline figures"]')
+  const checkList = page.locator('[aria-label="Things to check"]')
+
+  await expect(nav).toBeVisible()
+  await expect(storySummary).toBeVisible()
+  await expect(headlineFigures).toBeVisible()
+  await expect(checkList).toBeVisible()
+
+  for (const locator of [nav, storySummary, headlineFigures, checkList]) {
+    const box = await locator.boundingBox()
+    expect(box).not.toBeNull()
+    expect((box?.y ?? 9999) + (box?.height ?? 9999)).toBeLessThanOrEqual(750)
+  }
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
