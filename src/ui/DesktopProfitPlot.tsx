@@ -52,8 +52,8 @@ function ProfitColumnCell({
   const bar = col.profit
   if (col.status !== 'valid' || !col.filingId) {
     return (
-      <div className="relative h-[222px] px-1">
-        <div className="absolute inset-x-1 top-[46px] h-[146px]">
+      <div className="relative h-[228px] px-1">
+        <div className="absolute inset-x-1 top-[50px] h-[144px]">
           <div
             className="absolute inset-x-0 text-center text-[13px] text-muted"
             style={{ bottom: `calc(${zeroFromBottomPct}% + 6px)` }}
@@ -100,7 +100,7 @@ function ProfitColumnCell({
       }
 
   return (
-    <div className="relative h-[222px] px-1.5">
+    <div className="relative h-[228px] px-1.5">
       <button
         type="button"
         aria-label={bar.ariaLabel}
@@ -109,7 +109,7 @@ function ProfitColumnCell({
         }
         className="group relative block h-full w-full cursor-pointer rounded-[4px] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <div className="absolute inset-x-0 top-[46px] h-[146px]">
+        <div className="absolute inset-x-0 top-[50px] h-[144px]">
           {bar.hasBar ? (
             <div
               className={`absolute inset-x-3 transition-opacity group-hover:opacity-85 ${
@@ -121,7 +121,7 @@ function ProfitColumnCell({
         </div>
       </button>
 
-      <div className="pointer-events-none absolute inset-x-1 top-[46px] h-[146px]">
+      <div className="pointer-events-none absolute inset-x-1 top-[50px] h-[144px]">
         <div className="absolute inset-x-0 text-center" style={labelPosStyle}>
           <ProfitBarLabel col={col} bar={bar} />
         </div>
@@ -152,8 +152,8 @@ export function DesktopProfitPlot({
         className="grid items-stretch"
         style={{ gridTemplateColumns: columnTemplate }}
       >
-        <div className="relative h-[222px] pr-2">
-          <div className="relative mt-[46px] h-[146px]">
+        <div className="relative h-[228px] pr-2">
+          <div className="relative mt-[50px] h-[144px]">
             {scale.ticks.map((tick) => (
               <span
                 key={tick.valueRupees}
@@ -170,13 +170,13 @@ export function DesktopProfitPlot({
         </div>
 
         <div
-          className="relative grid h-[222px]"
+          className="relative grid h-[228px]"
           style={{
             gridColumn: `2 / span ${years.length}`,
             gridTemplateColumns: `repeat(${years.length}, minmax(6rem, 1fr))`,
           }}
         >
-          <div className="pointer-events-none absolute inset-x-0 top-[46px] h-[146px]">
+          <div className="pointer-events-none absolute inset-x-0 top-[50px] h-[144px]">
             {scale.ticks.map((tick) => (
               <div
                 key={tick.valueRupees}

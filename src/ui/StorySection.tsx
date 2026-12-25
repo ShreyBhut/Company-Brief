@@ -39,7 +39,9 @@ function CheckList({
               }}
               className="inline-flex min-h-11 items-center py-1 underline decoration-warning/45 underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-9"
             >
-              <KeepUnitsTogether text={finding.title} />
+              <span>
+                <KeepUnitsTogether text={finding.title} />
+              </span>
             </a>
           </li>
         ))}

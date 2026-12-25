@@ -1,4 +1,5 @@
 import type { FinancialChartsModel, StoryView } from '../domain/index.ts'
+import { KeepUnitsTogether } from './KeepUnitsTogether.tsx'
 
 type ChartsTableProps = {
   model: FinancialChartsModel
@@ -36,7 +37,7 @@ function TableFindingLink({
       }}
       className={`${spaced ? 'mt-0.5 block w-fit' : 'inline-block'} text-[13px] font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${colorClass}`}
     >
-      {label}
+      <KeepUnitsTogether text={label} />
     </a>
   )
 }
@@ -138,7 +139,9 @@ export function ChartsTable({
                           />
                         ) : (
                           <span className="mt-0.5 block text-[13px] text-warning-ink">
-                            likely (filed {col.revenue.filedDisplay})
+                            <KeepUnitsTogether
+                              text={`likely (filed ${col.revenue.filedDisplay})`}
+                            />
                           </span>
                         )
                       ) : null}
@@ -196,7 +199,9 @@ export function ChartsTable({
                       </span>
                       {col.isLikelyAdjusted && col.profit.filedDisplay ? (
                         <span className="mt-0.5 block text-[13px] text-warning-ink">
-                          likely (filed {col.profit.filedDisplay})
+                          <KeepUnitsTogether
+                            text={`likely (filed ${col.profit.filedDisplay})`}
+                          />
                         </span>
                       ) : null}
                       {col.isCheckUnit ? (
