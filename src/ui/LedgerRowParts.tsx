@@ -1,3 +1,10 @@
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  FileX2,
+  Minus,
+} from 'lucide-react'
 import type {
   Finding,
   ProfitChange,
@@ -35,16 +42,73 @@ function getMarkerLabel(finding: Finding, row: YearStoryRow): string | null {
   return MARKER_LABELS[finding.kind] ?? finding.title
 }
 
-function formatChangeText(change: RevenueChange | ProfitChange): string | null {
+function formatChangeText(
+  change: RevenueChange | ProfitChange,
+  showLikelySuffix: boolean,
+): string | null {
   if (change.status === 'none') return null
   if (change.status === 'not_comparable' || change.status === 'part_year') {
     return change.display
   }
-  const likelyNote = change.usesLikelyValue ? ' (likely figure)' : ''
+  const likelyNote =
+    showLikelySuffix && change.usesLikelyValue ? ' (likely figure)' : ''
   if (change.comparedToFy) {
     return `${change.display} vs FY ${change.comparedToFy}${likelyNote}`
   }
   return `${change.display}${likelyNote}`
+}
+
+function getChangeDirection(
+  change: RevenueChange | ProfitChange,
+): 'up' | 'down' | 'flat' | null {
+  if (change.status === 'none') return null
+  if (change.status === 'loss_to_profit') return 'up'
+  if (change.status === 'profit_to_loss') return 'down'
+  if (change.status === 'both_loss') {
+    return change.display.includes('narrowed') ? 'up' : 'down'
+  }
+  if (change.status === 'computed' && change.pct !== null) {
+    if (change.pct > 0) return 'up'
+    if (change.pct < 0) return 'down'
+    return 'flat'
+  }
+  return 'flat'
+}
+
+function ChangeLine({
+  change,
+  showLikelySuffix,
+}: {
+  change: RevenueChange | ProfitChange
+  showLikelySuffix: boolean
+}) {
+  const text = formatChangeText(change, showLikelySuffix)
+  if (!text) return null
+  const direction = getChangeDirection(change)
+  const Icon =
+    direction === 'up'
+      ? ArrowUpRight
+      : direction === 'down'
+        ? ArrowDownRight
+        : Minus
+  const toneClass =
+    direction === 'up'
+      ? 'text-profit'
+      : direction === 'down'
+        ? 'text-loss'
+        : 'text-muted'
+
+  return (
+    <dd className="mt-1 flex items-start gap-1 text-[13px] leading-snug text-muted tabular-nums">
+      <Icon
+        aria-hidden="true"
+        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${toneClass}`}
+      />
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <KeepUnitsTogether text={text} />
+      </span>
+    </dd>
+  )
 }
 
 export function YearMarkers({
@@ -67,7 +131,7 @@ export function YearMarkers({
   if (markers.length === 0) return null
 
   return (
-    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+    <div className="flex flex-wrap gap-x-1.5 gap-y-0 lg:gap-1.5">
       {markers.map(({ finding, label }) => (
         <a
           key={finding.id}
@@ -76,13 +140,17 @@ export function YearMarkers({
             event.preventDefault()
             onJumpToFinding(finding.id)
           }}
-          className={`inline-flex min-h-11 items-center text-[13px] font-medium underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-6 ${
-            finding.group === 'check'
-              ? 'text-warning-ink decoration-warning/50 hover:decoration-warning'
-              : 'text-accent decoration-accent/45 hover:decoration-accent'
-          }`}
+          className="group inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-6"
         >
-          {label}
+          <span
+            className={`inline-flex min-h-6 items-center rounded-[4px] border px-2 text-[13px] leading-tight font-medium transition-colors ${
+              finding.group === 'check'
+                ? 'border-warning/30 bg-warning-bg text-warning-ink group-hover:border-warning'
+                : 'border-accent/25 bg-wash text-accent group-hover:border-accent/60'
+            }`}
+          >
+            {label}
+          </span>
         </a>
       ))}
     </div>
@@ -100,66 +168,84 @@ export function LedgerFigures({
 }) {
   const { accounts } = row
   if (accounts?.status === 'valid') {
-    const revChange = formatChangeText(accounts.revenueChange)
-    const profitChange = formatChangeText(accounts.profitChange)
     const isLoss = (accounts.profitRupees ?? 0) < 0
+    const showLikelySuffix = !accounts.isLikelyAdjusted
+    const sharedPartYearNote =
+      accounts.revenueChange.status === 'part_year' &&
+      accounts.profitChange.status === 'part_year' &&
+      accounts.revenueChange.display === accounts.profitChange.display
+        ? accounts.revenueChange.display
+        : null
 
     return (
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1 md:gap-y-2.5">
-        <div>
-          <dt className="text-[13px] text-muted">Revenue</dt>
-          <dd className="tabular-nums text-[16px] font-semibold whitespace-nowrap text-ink">
-            {accounts.revenueDisplay}
-            {accounts.isLikelyAdjusted && accounts.filedRevenueDisplay ? (
-              <span className="block text-[13px] font-normal whitespace-nowrap text-warning-ink">
-                likely (filed {accounts.filedRevenueDisplay})
-              </span>
-            ) : null}
-          </dd>
-          {revChange ? (
-            <dd className="tabular-nums text-[13px] text-muted">
-              <KeepUnitsTogether text={revChange} />
+      <div>
+        <dl className="grid grid-cols-2 gap-3">
+          <div className="min-w-0">
+            <dt className="text-[13px] text-muted">Revenue</dt>
+            <dd className="tabular-nums mt-0.5 text-[16px] font-semibold whitespace-nowrap text-ink">
+              {accounts.revenueDisplay}
+              {accounts.isLikelyAdjusted && accounts.filedRevenueDisplay ? (
+                <span className="mt-0.5 block text-[13px] font-normal whitespace-nowrap text-warning-ink">
+                  likely (filed {accounts.filedRevenueDisplay})
+                </span>
+              ) : null}
             </dd>
-          ) : null}
-        </div>
+            {sharedPartYearNote ? null : (
+              <ChangeLine
+                change={accounts.revenueChange}
+                showLikelySuffix={showLikelySuffix}
+              />
+            )}
+          </div>
 
-        <div>
-          <dt className="text-[13px] text-muted">Profit / loss</dt>
-          <dd
-            className={`tabular-nums text-[16px] font-semibold whitespace-nowrap ${
-              isLoss ? 'text-loss' : 'text-profit'
-            }`}
-          >
-            {accounts.profitDisplay}
-            {isLoss ? ' loss' : ''}
-            {accounts.isLikelyAdjusted && accounts.filedProfitDisplay ? (
-              <span className="block text-[13px] font-normal whitespace-nowrap text-warning-ink">
-                likely (filed {accounts.filedProfitDisplay})
-              </span>
-            ) : null}
-          </dd>
-          {profitChange ? (
-            <dd className="tabular-nums text-[13px] text-muted">
-              <KeepUnitsTogether text={profitChange} />
+          <div className="min-w-0">
+            <dt className="text-[13px] text-muted">Profit / loss</dt>
+            <dd
+              className={`tabular-nums mt-0.5 text-[16px] font-semibold whitespace-nowrap ${
+                isLoss ? 'text-loss' : 'text-profit'
+              }`}
+            >
+              {accounts.profitDisplay}
+              {isLoss ? ' loss' : ''}
+              {accounts.isLikelyAdjusted && accounts.filedProfitDisplay ? (
+                <span className="mt-0.5 block text-[13px] font-normal whitespace-nowrap text-warning-ink">
+                  likely (filed {accounts.filedProfitDisplay})
+                </span>
+              ) : null}
             </dd>
-          ) : null}
-        </div>
+            {sharedPartYearNote ? null : (
+              <ChangeLine
+                change={accounts.profitChange}
+                showLikelySuffix={showLikelySuffix}
+              />
+            )}
+          </div>
+        </dl>
+
+        {sharedPartYearNote ? (
+          <p className="mt-2 flex items-start gap-1 text-[13px] leading-snug text-muted">
+            <Minus
+              aria-hidden="true"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted"
+            />
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <KeepUnitsTogether text={sharedPartYearNote} />
+            </span>
+          </p>
+        ) : null}
 
         {accounts.marginDisplay ? (
-          <div className="col-span-2 md:col-span-1">
-            <dt className="sr-only">Profit margin</dt>
-            <dd className="tabular-nums text-[13px] text-muted">
-              {accounts.marginDisplay} margin
-            </dd>
-          </div>
+          <p className="tabular-nums mt-2 border-t border-line/60 pt-1.5 text-[13px] text-muted">
+            {accounts.marginDisplay} margin
+          </p>
         ) : null}
-      </dl>
+      </div>
     )
   }
 
   if (accounts?.status === 'unreadable_figures') {
     return (
-      <p className="text-[15px] font-medium text-warning-ink">
+      <p className="rounded-[6px] border border-dashed border-warning/50 bg-warning-bg px-3 py-2.5 text-[14px] font-medium text-warning-ink">
         Figures unreadable (left out of totals)
       </p>
     )
@@ -173,12 +259,22 @@ export function LedgerFigures({
           event.preventDefault()
           onJumpToFinding(missingAccountsFinding.id)
         }}
-        className="inline-flex min-h-11 items-center text-[15px] text-warning-ink underline decoration-warning/50 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-0"
+        className="group flex min-h-11 items-center gap-2 rounded-[6px] border border-dashed border-warning/50 bg-warning-bg/70 px-3 py-2 text-[14px] font-medium text-warning-ink transition-colors hover:border-warning hover:bg-warning-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        No accounts in this file
+        <FileX2 className="h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+        <span className="min-w-0 flex-1">No accounts in this file</span>
+        <ChevronRight
+          className="h-4 w-4 shrink-0 text-warning/70 transition-colors group-hover:text-warning"
+          aria-hidden="true"
+        />
       </a>
     )
   }
 
-  return <p className="text-[15px] text-muted">No accounts in this file</p>
+  return (
+    <div className="flex min-h-11 items-center gap-2 rounded-[6px] border border-dashed border-line bg-surface px-3 py-2 text-[14px] text-muted">
+      <FileX2 className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+      <span>No accounts in this file</span>
+    </div>
+  )
 }

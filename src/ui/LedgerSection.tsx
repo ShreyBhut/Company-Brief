@@ -35,8 +35,9 @@ export function LedgerSection({
 
   return (
     <section
+      id="year-by-year"
       aria-label="Year by year"
-      className="mx-auto max-w-[1040px] px-5 pb-10 sm:px-8 sm:pb-14"
+      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pb-10 sm:px-8 sm:pb-14"
     >
       <div className="border-t border-line pt-8 sm:pt-10">
         <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
@@ -58,7 +59,7 @@ export function LedgerSection({
                 id="earlier-years"
                 open={showAllYears}
                 onToggle={(event) => onToggleAllYears(event.currentTarget.open)}
-                className="group border-t border-line"
+                className="group mb-4 scroll-mt-16 border-y border-line"
               >
                 <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-3 text-[15px] font-medium text-accent marker:hidden hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                   <span>
@@ -70,7 +71,7 @@ export function LedgerSection({
                     className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90"
                   />
                 </summary>
-                <ol className="divide-y divide-line border-t border-line">
+                <ol className="relative space-y-5 border-t border-line pt-5 pb-4 before:pointer-events-none before:absolute before:top-7 before:bottom-6 before:left-[7px] before:w-px before:bg-line">
                   {earlierYears.map((row) => (
                     <LedgerRow
                       key={row.financialYear}
@@ -84,7 +85,7 @@ export function LedgerSection({
               </details>
             ) : null}
 
-            <ol className="divide-y divide-line border-y border-line">
+            <ol className="relative space-y-5 before:pointer-events-none before:absolute before:top-2.5 before:bottom-2.5 before:left-[7px] before:w-px before:bg-line">
               {recentYears.map((row) => (
                 <LedgerRow
                   key={row.financialYear}
