@@ -4,7 +4,7 @@ export const HATCH_STYLE: Record<'revenue' | 'profit' | 'loss', CSSProperties> =
   {
     revenue: {
       backgroundImage:
-        'repeating-linear-gradient(135deg, #14213d 0 5px, #d7dfec 5px 10px)',
+        'repeating-linear-gradient(135deg, #23272e 0 5px, #d8dce3 5px 10px)',
     },
     profit: {
       backgroundImage:
