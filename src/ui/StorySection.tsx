@@ -1,8 +1,10 @@
 import type { CompanyStory, Finding } from '../domain/index.ts'
+import { KeepUnitsTogether } from './KeepUnitsTogether.tsx'
 
 type StorySectionProps = {
   story: CompanyStory
   onJumpToFinding?: (findingId: string) => void
+  onJumpToInvalidFilings?: () => void
 }
 
 function CheckList({
@@ -35,9 +37,9 @@ function CheckList({
                   onJumpToFinding(finding.id)
                 }
               }}
-              className="inline-flex min-h-7 items-center underline decoration-warning/45 underline-offset-4 transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-block py-1 underline decoration-warning/45 underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              {finding.title}
+              <KeepUnitsTogether text={finding.title} />
             </a>
           </li>
         ))}
@@ -46,85 +48,145 @@ function CheckList({
   )
 }
 
-export function StorySection({ story, onJumpToFinding }: StorySectionProps) {
+export function StorySection({
+  story,
+  onJumpToFinding,
+  onJumpToInvalidFilings,
+}: StorySectionProps) {
   const { headlines, findingsByGroup, storyHeadline, storySentences } = story
   const checkFindings = findingsByGroup.check
+  const invalidCount = story.invalidFilings.length
+  const hasHeadlines = headlines.latestRevenue !== null
+  const hasGrowthMultiple =
+    headlines.growthSinceFirstFullYear.multipleDisplay !== null
 
   return (
     <section
       aria-label="Company story"
       className="mx-auto max-w-[1040px] px-5 pt-6 pb-12 sm:px-8 sm:pt-9 sm:pb-16"
     >
-      <div className="grid grid-cols-1 gap-6 sm:gap-y-7 lg:grid-cols-[1.55fr_1fr] lg:gap-x-12 lg:gap-y-6">
+      <div
+        className={`grid grid-cols-1 gap-6 sm:gap-y-7 ${
+          hasHeadlines
+            ? 'lg:grid-cols-[1.55fr_1fr] lg:gap-x-12 lg:gap-y-6'
+            : 'max-w-3xl'
+        }`}
+      >
         <div
           aria-label="Company story summary"
-          className="lg:col-start-1 lg:row-start-1"
+          className="min-w-0 lg:col-start-1 lg:row-start-1"
         >
-          <h2 className="font-serif text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink sm:text-[34px] sm:leading-[1.18]">
-            {storyHeadline}
+          <h2 className="font-serif text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance text-ink [overflow-wrap:anywhere] sm:text-[34px] sm:leading-[1.18]">
+            <KeepUnitsTogether text={storyHeadline} />
           </h2>
-          <div className="mt-3 space-y-2.5 text-[16px] leading-[1.58] text-muted sm:mt-4 sm:space-y-3 sm:text-[18px] sm:leading-[1.6]">
+          <div className="mt-3 space-y-2.5 text-[16px] leading-[1.58] text-muted [overflow-wrap:anywhere] sm:mt-4 sm:space-y-3 sm:text-[18px] sm:leading-[1.6]">
             {storySentences.map((sentence) => (
-              <p key={sentence}>{sentence}</p>
+              <p key={sentence}>
+                <KeepUnitsTogether text={sentence} />
+              </p>
             ))}
           </div>
         </div>
 
-        <aside
-          aria-label="Headline figures"
-          className="border-y border-line py-3.5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-y-0 lg:border-l lg:border-l-line lg:py-0 lg:pl-10"
-        >
-          <div className="grid grid-cols-3 divide-x divide-line lg:grid-cols-1 lg:divide-x-0 lg:divide-y">
-            {headlines.latestRevenue ? (
-              <div className="pr-2 lg:pr-0 lg:pb-6">
-                <div className="text-[12px] text-muted sm:text-[14px]">
-                  Latest revenue
+        {hasHeadlines ? (
+          <aside
+            aria-label="Headline figures"
+            className="border-y border-line py-3.5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-y-0 lg:border-l lg:border-l-line lg:py-0 lg:pl-10"
+          >
+            <div
+              className={`grid divide-x divide-line lg:grid-cols-1 lg:divide-x-0 lg:divide-y ${
+                hasGrowthMultiple ? 'grid-cols-3' : 'grid-cols-2'
+              }`}
+            >
+              {headlines.latestRevenue ? (
+                <div className="pr-2 lg:pr-0 lg:pb-6">
+                  <div className="text-[12px] text-muted sm:text-[14px]">
+                    Latest revenue
+                  </div>
+                  <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
+                    {headlines.latestRevenue.amountDisplay}
+                  </div>
+                  <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
+                    <KeepUnitsTogether
+                      text={headlines.latestRevenue.changeNote}
+                    />
+                  </div>
                 </div>
-                <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
-                  {headlines.latestRevenue.amountDisplay}
-                </div>
-                <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
-                  {headlines.latestRevenue.changeNote}
-                </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            {headlines.latestProfit ? (
-              <div className="px-2 lg:px-0 lg:py-6">
-                <div className="text-[12px] text-muted sm:text-[14px]">
-                  Latest profit
-                </div>
+              {headlines.latestProfit ? (
                 <div
-                  className={`tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px] ${
-                    headlines.latestProfit.isLoss ? 'text-loss' : 'text-profit'
-                  }`}
+                  className={`${
+                    hasGrowthMultiple ? 'px-2' : 'pl-3'
+                  } lg:px-0 lg:py-6`}
                 >
-                  {headlines.latestProfit.amountDisplay}
+                  <div className="text-[12px] text-muted sm:text-[14px]">
+                    Latest profit
+                  </div>
+                  <div
+                    className={`tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px] ${
+                      headlines.latestProfit.isLoss
+                        ? 'text-loss'
+                        : 'text-profit'
+                    }`}
+                  >
+                    {headlines.latestProfit.amountDisplay}
+                  </div>
+                  <div className="mt-1.5 text-[12px] leading-snug whitespace-nowrap text-muted sm:mt-2 sm:text-[14px]">
+                    FY {headlines.latestProfit.fy}
+                  </div>
                 </div>
-                <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
-                  FY {headlines.latestProfit.fy}
+              ) : null}
+
+              {hasGrowthMultiple ? (
+                <div className="pl-2 lg:pt-6 lg:pl-0">
+                  <div className="text-[12px] text-muted sm:text-[14px]">
+                    Revenue growth
+                  </div>
+                  <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
+                    {headlines.growthSinceFirstFullYear.multipleDisplay}
+                  </div>
+                  {headlines.growthSinceFirstFullYear.firstFullYearFy ? (
+                    <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
+                      since{' '}
+                      <span className="whitespace-nowrap">
+                        FY {headlines.growthSinceFirstFullYear.firstFullYearFy}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
+              ) : null}
+            </div>
+          </aside>
+        ) : null}
+
+        {invalidCount > 0 || checkFindings.length > 0 ? (
+          <div className="space-y-4 lg:col-start-1 lg:row-start-2">
+            {invalidCount > 0 ? (
+              <div
+                aria-label="Unreadable records notice"
+                className="border-l-[3px] border-warning bg-warning-bg px-4 py-3 sm:px-5"
+              >
+                <a
+                  href="#invalid-filings"
+                  onClick={(event) => {
+                    if (onJumpToInvalidFilings) {
+                      event.preventDefault()
+                      onJumpToInvalidFilings()
+                    }
+                  }}
+                  className="inline-flex min-h-7 items-center text-[15px] font-semibold text-warning underline decoration-warning/45 underline-offset-4 hover:decoration-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[16px]"
+                >
+                  {invalidCount === 1
+                    ? "1 filing couldn't be read"
+                    : `${invalidCount.toLocaleString('en-IN')} filings couldn't be read`}
+                </a>
+                <p className="mt-0.5 text-[14px] text-warning-ink">
+                  Shown separately from findings. Select to view the reasons.
+                </p>
               </div>
             ) : null}
 
-            <div className="pl-2 lg:pt-6 lg:pl-0">
-              <div className="text-[12px] text-muted sm:text-[14px]">
-                Revenue growth
-              </div>
-              <div className="tabular-nums mt-1 text-[18px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink min-[380px]:text-[21px] lg:mt-1.5 lg:text-[42px]">
-                {headlines.growthSinceFirstFullYear.multipleDisplay ?? '—'}
-              </div>
-              <div className="mt-1.5 text-[12px] leading-snug text-muted sm:mt-2 sm:text-[14px]">
-                {headlines.growthSinceFirstFullYear.firstFullYearFy
-                  ? `since FY ${headlines.growthSinceFirstFullYear.firstFullYearFy}`
-                  : 'not enough years'}
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {checkFindings.length > 0 ? (
-          <div className="lg:col-start-1 lg:row-start-2">
             <CheckList
               findings={checkFindings}
               onJumpToFinding={onJumpToFinding}

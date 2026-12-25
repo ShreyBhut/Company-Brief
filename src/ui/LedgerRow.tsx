@@ -1,5 +1,9 @@
+import { ChevronRight } from 'lucide-react'
 import type { Finding, TimelineEvent, YearStoryRow } from '../domain/index.ts'
 import { LedgerFigures, YearMarkers } from './LedgerRowParts.tsx'
+
+const COLLAPSED_EVENTS_THRESHOLD = 10
+const VISIBLE_EVENTS_COUNT = 5
 
 type LedgerRowProps = {
   row: YearStoryRow
@@ -22,7 +26,7 @@ function EventLine({
         <button
           type="button"
           onClick={() => onSelectFiling(single.filingId, single.filingIndex)}
-          className="cursor-pointer text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px]"
+          className="cursor-pointer text-left text-[16px] leading-snug text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-[15px]"
         >
           Filed {event.filedDisplay}: {single.label}
         </button>
@@ -31,7 +35,7 @@ function EventLine({
   }
 
   return (
-    <li className="text-[16px] leading-snug text-ink sm:text-[15px]">
+    <li className="text-[16px] leading-snug text-ink [overflow-wrap:anywhere] sm:text-[15px]">
       <span>Filed {event.filedDisplay} — Director change: </span>
       {event.items.map((item, index) => (
         <span key={`${item.filingId}-${item.filingIndex}`}>
@@ -39,7 +43,7 @@ function EventLine({
           <button
             type="button"
             onClick={() => onSelectFiling(item.filingId, item.filingIndex)}
-            className="cursor-pointer text-left font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="cursor-pointer text-left font-medium text-ink underline decoration-line underline-offset-4 [overflow-wrap:anywhere] transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {item.label}
           </button>
@@ -63,11 +67,17 @@ export function LedgerRow({
   )
   const hasAnyItem =
     Boolean(accounts) || Boolean(shareholders) || events.length > 0
+  const collapseEvents = events.length > COLLAPSED_EVENTS_THRESHOLD
+  const visibleEvents = collapseEvents
+    ? events.slice(0, VISIBLE_EVENTS_COUNT)
+    : events
+  const hiddenEvents = collapseEvents ? events.slice(VISIBLE_EVENTS_COUNT) : []
 
   return (
     <li
       id={`year-${row.financialYear}`}
-      className="scroll-mt-6 py-5 md:grid md:grid-cols-[9.5rem_1fr_17rem] md:items-start md:gap-x-8"
+      tabIndex={-1}
+      className="scroll-mt-6 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:grid md:grid-cols-[9.5rem_1fr_17rem] md:items-start md:gap-x-8"
     >
       <div className="mb-2.5 md:mb-0">
         <div className="tabular-nums text-[16px] font-semibold text-ink">
@@ -83,13 +93,39 @@ export function LedgerRow({
       <div className="min-w-0">
         {hasAnyItem ? (
           <ul className="space-y-2">
-            {events.map((event) => (
+            {visibleEvents.map((event) => (
               <EventLine
                 key={`${event.kind}-${event.filed}-${event.filingIds.join('-')}`}
                 event={event}
                 onSelectFiling={onSelectFiling}
               />
             ))}
+
+            {hiddenEvents.length > 0 ? (
+              <li>
+                <details className="group">
+                  <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[14px] font-medium text-accent marker:hidden hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                    <span>
+                      Show {hiddenEvents.length.toLocaleString('en-IN')} more
+                      filings in FY {row.financialYear}
+                    </span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 transition-transform group-open:rotate-90"
+                    />
+                  </summary>
+                  <ul className="mt-2 space-y-2 border-l-2 border-line pl-3.5">
+                    {hiddenEvents.map((event) => (
+                      <EventLine
+                        key={`${event.kind}-${event.filed}-${event.filingIds.join('-')}`}
+                        event={event}
+                        onSelectFiling={onSelectFiling}
+                      />
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ) : null}
 
             {accounts ? (
               <li>

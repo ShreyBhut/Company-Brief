@@ -54,13 +54,16 @@ function MobileRowValue({
 
   return (
     <div className="w-[6.75rem] shrink-0 text-right">
-      <div className={`tabular-nums text-[14px] font-semibold ${valueTone}`}>
+      <div
+        className={`tabular-nums text-[14px] font-semibold whitespace-nowrap ${valueTone}`}
+      >
         {bar.display}
         {bar.isLoss ? ' loss' : ''}
       </div>
       {isLikelyAdjusted && bar.filedDisplay ? (
         <div className="tabular-nums text-[12px] text-warning-ink">
-          likely, filed {bar.filedDisplay}
+          likely, filed{' '}
+          <span className="whitespace-nowrap">{bar.filedDisplay}</span>
         </div>
       ) : null}
       {isCheckUnit ? (
@@ -96,7 +99,7 @@ export function MobileChartRow({
     return (
       <div className="flex min-h-11 items-center justify-between gap-2 border-b border-line/70 py-2">
         <div className="w-[4.5rem] shrink-0">
-          <div className="tabular-nums text-[14px] font-medium text-ink">
+          <div className="tabular-nums text-[14px] font-medium whitespace-nowrap text-ink">
             {col.financialYear}
           </div>
         </div>
@@ -176,7 +179,7 @@ export function MobileChartRow({
         />
         <div className="pointer-events-none relative flex w-full items-center gap-2">
           <div className="w-[4.5rem] shrink-0">
-            <div className="tabular-nums text-[14px] font-medium text-ink">
+            <div className="tabular-nums text-[14px] font-medium whitespace-nowrap text-ink">
               {col.financialYear}
             </div>
             {col.isRevised && !findingMarkers.revisedId ? (

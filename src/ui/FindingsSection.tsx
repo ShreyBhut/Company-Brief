@@ -1,11 +1,13 @@
 import type { CompanyStory } from '../domain/index.ts'
 import { CollapsibleFindingRow, FindingBody } from './FindingRow.tsx'
+import { KeepUnitsTogether } from './KeepUnitsTogether.tsx'
 
 type FindingsSectionProps = {
   story: CompanyStory
   openFindingIds: ReadonlySet<string>
   onToggleFinding: (findingId: string, isOpen: boolean) => void
   onSelectFiling: (filingId: string, filingIndex?: number) => void
+  onJumpToYear?: (fy: string) => void
 }
 
 export function FindingsSection({
@@ -13,6 +15,7 @@ export function FindingsSection({
   openFindingIds,
   onToggleFinding,
   onSelectFiling,
+  onJumpToYear,
 }: FindingsSectionProps) {
   const { check, handled, context } = story.findingsByGroup
 
@@ -21,7 +24,7 @@ export function FindingsSection({
       aria-label="What we found in the data"
       className="mx-auto max-w-[1040px] px-5 pb-12 sm:px-8 sm:pb-16"
     >
-      <div className="border-t border-line pt-8 sm:pt-10">
+      <div className="pt-2 sm:pt-4">
         <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
           What we found in the data
         </h2>
@@ -35,15 +38,11 @@ export function FindingsSection({
           </p>
         ) : (
           <div className="mt-8 space-y-10">
-            <div>
-              <h3 className="text-[17px] font-semibold text-warning">
-                Please check ({check.length})
-              </h3>
-              {check.length === 0 ? (
-                <p className="mt-3 border-t border-line pt-3 text-[15px] text-muted">
-                  Nothing needs checking in these filings.
-                </p>
-              ) : (
+            {check.length > 0 ? (
+              <div>
+                <h3 className="text-[17px] font-semibold text-warning">
+                  Please check ({check.length})
+                </h3>
                 <ol className="mt-3 divide-y divide-line border-y border-line">
                   {check.map((finding) => (
                     <li
@@ -52,29 +51,26 @@ export function FindingsSection({
                       tabIndex={-1}
                       className="scroll-mt-6 border-l-[3px] border-warning py-4 pl-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
-                      <h4 className="text-[16px] font-semibold text-ink sm:text-[17px]">
-                        {finding.title}
+                      <h4 className="text-[16px] font-semibold text-ink [overflow-wrap:anywhere] sm:text-[17px]">
+                        <KeepUnitsTogether text={finding.title} />
                       </h4>
                       <FindingBody
                         finding={finding}
                         allFilings={story.filings}
                         onSelectFiling={onSelectFiling}
+                        onJumpToYear={onJumpToYear}
                       />
                     </li>
                   ))}
                 </ol>
-              )}
-            </div>
+              </div>
+            ) : null}
 
-            <div>
-              <h3 className="text-[17px] font-semibold text-ink">
-                Handled for you ({handled.length})
-              </h3>
-              {handled.length === 0 ? (
-                <p className="mt-3 border-t border-line pt-3 text-[15px] text-muted">
-                  No automatic clean-up was needed.
-                </p>
-              ) : (
+            {handled.length > 0 ? (
+              <div>
+                <h3 className="text-[17px] font-semibold text-ink">
+                  Handled for you ({handled.length})
+                </h3>
                 <div className="mt-3 divide-y divide-line border-y border-line">
                   {handled.map((finding) => (
                     <CollapsibleFindingRow
@@ -84,21 +80,18 @@ export function FindingsSection({
                       isOpen={openFindingIds.has(finding.id)}
                       onToggle={(isOpen) => onToggleFinding(finding.id, isOpen)}
                       onSelectFiling={onSelectFiling}
+                      onJumpToYear={onJumpToYear}
                     />
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            ) : null}
 
-            <div>
-              <h3 className="text-[17px] font-semibold text-ink">
-                Good to know ({context.length})
-              </h3>
-              {context.length === 0 ? (
-                <p className="mt-3 border-t border-line pt-3 text-[15px] text-muted">
-                  No extra context notes for these filings.
-                </p>
-              ) : (
+            {context.length > 0 ? (
+              <div>
+                <h3 className="text-[17px] font-semibold text-ink">
+                  Good to know ({context.length})
+                </h3>
                 <div className="mt-3 divide-y divide-line border-y border-line">
                   {context.map((finding) => (
                     <CollapsibleFindingRow
@@ -108,11 +101,12 @@ export function FindingsSection({
                       isOpen={openFindingIds.has(finding.id)}
                       onToggle={(isOpen) => onToggleFinding(finding.id, isOpen)}
                       onSelectFiling={onSelectFiling}
+                      onJumpToYear={onJumpToYear}
                     />
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         )}
       </div>

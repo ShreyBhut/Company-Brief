@@ -126,7 +126,7 @@ export function DesktopCharts({
         aria-label="Revenue and profit charts"
         className="overflow-x-auto pb-2"
       >
-        <div className="min-w-full">
+        <div className="w-max min-w-full">
           <DesktopRevenuePlot
             years={model.years}
             scale={model.revenueScale}

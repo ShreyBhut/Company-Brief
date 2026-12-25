@@ -4,24 +4,65 @@ import sampleRaw from './data/filings.json?raw'
 import {
   DEFAULT_VIEW,
   analyzeFilings,
+  checkFileSize,
   formatCleanedExportJson,
+  type ParseError,
   type ParsedFiling,
   type StoryView,
 } from './domain/index.ts'
 import { ChartsSection } from './ui/ChartsSection.tsx'
 import { CompanyHeader } from './ui/CompanyHeader.tsx'
+import { ErrorBoundary } from './ui/ErrorBoundary.tsx'
 import { FilingViewerDialog } from './ui/FilingViewerDialog.tsx'
 import { FindingsSection } from './ui/FindingsSection.tsx'
 import { Footer } from './ui/Footer.tsx'
+import { InvalidFilingsSection } from './ui/InvalidFilingsSection.tsx'
 import { LedgerSection } from './ui/LedgerSection.tsx'
+import { LoadErrorView } from './ui/LoadErrorView.tsx'
+import { NoFilingsView } from './ui/NoFilingsView.tsx'
+import { OpenFileDialog } from './ui/OpenFileDialog.tsx'
 import { StorySection } from './ui/StorySection.tsx'
 import { TopBar } from './ui/TopBar.tsx'
 import { downloadJson, downloadRawJson } from './ui/download.ts'
 
 const FIXED_TODAY = '2026-12-24'
 
-export function App() {
+type LoadedSource = {
+  rawText: string
+  originalFile: File | null
+  filename: string
+  isSample: boolean
+}
+
+const SAMPLE_SOURCE: LoadedSource = {
+  rawText: sampleRaw,
+  originalFile: null,
+  filename: 'filings.json',
+  isSample: true,
+}
+
+function focusTarget(elementId: string): void {
+  const target = document.getElementById(elementId)
+  if (!target) return
+  window.history.replaceState(null, '', `#${elementId}`)
+  target.scrollIntoView({ block: 'start' })
+  const summary =
+    target.tagName === 'DETAILS' ? target.querySelector('summary') : null
+  if (summary instanceof HTMLElement) {
+    summary.focus({ preventScroll: true })
+  } else {
+    target.focus({ preventScroll: true })
+  }
+}
+
+function AppContent() {
+  const [source, setSource] = useState<LoadedSource>(SAMPLE_SOURCE)
+  const [directError, setDirectError] = useState<{
+    error: ParseError
+    filename: string
+  } | null>(null)
   const [view, setView] = useState<StoryView>(DEFAULT_VIEW)
+  const [openFileOpen, setOpenFileOpen] = useState(false)
   const [selectedFilingKey, setSelectedFilingKey] = useState<{
     id: string
     index?: number
@@ -29,11 +70,90 @@ export function App() {
   const [openFindingIds, setOpenFindingIds] = useState<Set<string>>(
     () => new Set(),
   )
+  const [showAllYears, setShowAllYears] = useState(false)
+  const [invalidListOpen, setInvalidListOpen] = useState(true)
+  const [statusMessage, setStatusMessage] = useState('')
 
-  const result = useMemo(
-    () => analyzeFilings(sampleRaw, view, FIXED_TODAY),
-    [view],
+  const result = useMemo(() => {
+    if (directError) {
+      return { ok: false as const, error: directError.error }
+    }
+    return analyzeFilings(source.rawText, view, FIXED_TODAY)
+  }, [directError, source.rawText, view])
+
+  const resetUiForNewSource = useCallback((invalidCount: number) => {
+    setView(DEFAULT_VIEW)
+    setSelectedFilingKey(null)
+    setOpenFindingIds(new Set())
+    setShowAllYears(false)
+    setInvalidListOpen(invalidCount <= 10)
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+  }, [])
+
+  const applyLoadedSource = useCallback(
+    (next: LoadedSource) => {
+      const checked = analyzeFilings(next.rawText, DEFAULT_VIEW, FIXED_TODAY)
+      const invalidCount = checked.ok ? checked.story.invalidFilings.length : 0
+      setDirectError(null)
+      setSource(next)
+      resetUiForNewSource(invalidCount)
+      if (checked.ok) {
+        const recordWord =
+          checked.story.totalRecords === 1 ? 'filing' : 'filings'
+        setStatusMessage(
+          `Loaded ${checked.story.company} with ${checked.story.totalRecords.toLocaleString('en-IN')} ${recordWord}.`,
+        )
+      } else {
+        setStatusMessage('')
+      }
+    },
+    [resetUiForNewSource],
   )
+
+  const handleLoadText = useCallback(
+    (rawText: string, filename: string, isSample = false) => {
+      applyLoadedSource({ rawText, originalFile: null, filename, isSample })
+    },
+    [applyLoadedSource],
+  )
+
+  const handleLoadFile = useCallback(
+    (file: File) => {
+      const filename = file.name || 'filings.json'
+      const sizeError = checkFileSize(file.size)
+      if (sizeError) {
+        setDirectError({ error: sizeError, filename })
+        resetUiForNewSource(0)
+        setStatusMessage('')
+        return
+      }
+      void file
+        .text()
+        .then((rawText) => {
+          applyLoadedSource({
+            rawText,
+            originalFile: file,
+            filename,
+            isSample: false,
+          })
+        })
+        .catch(() => {
+          setDirectError({
+            error: { kind: 'empty', message: 'This file is empty' },
+            filename,
+          })
+          setStatusMessage('')
+        })
+    },
+    [applyLoadedSource, resetUiForNewSource],
+  )
+
+  const handleLoadSample = useCallback(() => {
+    applyLoadedSource(SAMPLE_SOURCE)
+    setStatusMessage('Loaded sample company.')
+  }, [applyLoadedSource])
 
   const selectedFiling: ParsedFiling | null = useMemo(() => {
     if (!result.ok || !selectedFilingKey) return null
@@ -59,8 +179,7 @@ export function App() {
   const handleToggleFinding = useCallback(
     (findingId: string, isOpen: boolean) => {
       setOpenFindingIds((prev) => {
-        const has = prev.has(findingId)
-        if (has === isOpen) return prev
+        if (prev.has(findingId) === isOpen) return prev
         const next = new Set(prev)
         if (isOpen) next.add(findingId)
         else next.delete(findingId)
@@ -79,17 +198,21 @@ export function App() {
         return next
       })
     })
-    const target = document.getElementById(findingId)
-    if (!target) return
-    window.history.replaceState(null, '', `#${findingId}`)
-    target.scrollIntoView({ block: 'start' })
-    const summary =
-      target.tagName === 'DETAILS' ? target.querySelector('summary') : null
-    if (summary instanceof HTMLElement) {
-      summary.focus({ preventScroll: true })
-    } else {
-      target.focus({ preventScroll: true })
-    }
+    focusTarget(findingId)
+  }, [])
+
+  const handleJumpToYear = useCallback((fy: string) => {
+    flushSync(() => {
+      setShowAllYears(true)
+    })
+    focusTarget(`year-${fy}`)
+  }, [])
+
+  const handleJumpToInvalidFilings = useCallback(() => {
+    flushSync(() => {
+      setInvalidListOpen(true)
+    })
+    focusTarget('invalid-filings')
   }, [])
 
   useEffect(() => {
@@ -102,6 +225,10 @@ export function App() {
           next.add(hash)
           return next
         })
+      } else if (hash.startsWith('year-')) {
+        setShowAllYears(true)
+      } else if (hash === 'invalid-filings') {
+        setInvalidListOpen(true)
       }
     }
     syncHash()
@@ -109,70 +236,131 @@ export function App() {
     return () => window.removeEventListener('hashchange', syncHash)
   }, [])
 
-  if (!result.ok) {
-    return (
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="text-2xl font-semibold">Company story</h1>
-        <p className="mt-2 text-loss">{result.error.message}</p>
-      </main>
-    )
-  }
+  const handleDownloadRaw = () =>
+    downloadRawJson(source.rawText, source.filename, source.originalFile)
 
-  const { story } = result
-  const handleDownloadRaw = () => downloadRawJson(sampleRaw)
-  const handleDownloadCleaned = () =>
+  const story = result.ok ? result.story : null
+  const isEmptyFilings = story !== null && story.totalRecords === 0
+  const handleDownloadCleaned = () => {
+    if (!story) return
     downloadJson(
       formatCleanedExportJson(story),
       `company-brief-cleaned-${story.view}.json`,
     )
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-surface text-ink">
+      <output aria-live="polite" aria-atomic="true" className="sr-only">
+        {statusMessage}
+      </output>
+
       <header className="bg-navy text-white">
-        <TopBar onDownloadRaw={handleDownloadRaw} />
-        <CompanyHeader
-          company={story.company}
-          incorporatedDisplay={story.incorporatedDisplay}
-          latestAccountsFy={story.latestAccountsFy}
-          note={story.note}
+        <TopBar
+          onOpenFile={() => setOpenFileOpen(true)}
+          onDownloadRaw={handleDownloadRaw}
+          showDownload={result.ok && !isEmptyFilings}
         />
+        {story ? (
+          <CompanyHeader
+            company={story.company}
+            incorporatedDisplay={story.incorporatedDisplay}
+            latestAccountsFy={story.latestAccountsFy}
+            note={story.note}
+          />
+        ) : null}
       </header>
 
       <main className="flex-1">
-        <StorySection story={story} onJumpToFinding={handleJumpToFinding} />
-        <ChartsSection
-          story={story}
-          view={view}
-          onChangeView={setView}
-          onSelectFiling={handleSelectFiling}
-          onJumpToFinding={handleJumpToFinding}
-        />
-        <LedgerSection
-          story={story}
-          onSelectFiling={handleSelectFiling}
-          onJumpToFinding={handleJumpToFinding}
-        />
-        <FindingsSection
-          story={story}
-          openFindingIds={openFindingIds}
-          onToggleFinding={handleToggleFinding}
-          onSelectFiling={handleSelectFiling}
-        />
+        {!result.ok || !story ? (
+          <LoadErrorView
+            error={
+              result.ok
+                ? { kind: 'empty', message: 'This file is empty' }
+                : result.error
+            }
+            filename={directError?.filename ?? source.filename}
+            onLoadSample={handleLoadSample}
+            onOpenFile={() => setOpenFileOpen(true)}
+          />
+        ) : isEmptyFilings ? (
+          <NoFilingsView
+            company={story.company}
+            isSample={source.isSample}
+            onOpenFile={() => setOpenFileOpen(true)}
+            onLoadSample={handleLoadSample}
+          />
+        ) : (
+          <>
+            <StorySection
+              story={story}
+              onJumpToFinding={handleJumpToFinding}
+              onJumpToInvalidFilings={handleJumpToInvalidFilings}
+            />
+            <ChartsSection
+              story={story}
+              view={view}
+              onChangeView={setView}
+              onSelectFiling={handleSelectFiling}
+              onJumpToFinding={handleJumpToFinding}
+            />
+            <LedgerSection
+              story={story}
+              showAllYears={showAllYears}
+              onToggleAllYears={setShowAllYears}
+              onSelectFiling={handleSelectFiling}
+              onJumpToFinding={handleJumpToFinding}
+            />
+            <FindingsSection
+              story={story}
+              openFindingIds={openFindingIds}
+              onToggleFinding={handleToggleFinding}
+              onSelectFiling={handleSelectFiling}
+              onJumpToYear={handleJumpToYear}
+            />
+            <InvalidFilingsSection
+              invalidFilings={story.invalidFilings}
+              isOpen={invalidListOpen}
+              onToggle={setInvalidListOpen}
+            />
+          </>
+        )}
       </main>
 
       <Footer
-        isSample
+        isSample={source.isSample && result.ok}
+        showDownloads={result.ok && !isEmptyFilings}
         onDownloadRaw={handleDownloadRaw}
         onDownloadCleaned={handleDownloadCleaned}
       />
 
-      <FilingViewerDialog
-        filing={selectedFiling}
-        story={story}
-        onClose={() => setSelectedFilingKey(null)}
-        onJumpToFinding={handleJumpToFinding}
+      <OpenFileDialog
+        isOpen={openFileOpen}
+        isSample={source.isSample && !directError}
+        onClose={() => setOpenFileOpen(false)}
+        onLoadFile={handleLoadFile}
+        onLoadText={handleLoadText}
+        onLoadSample={handleLoadSample}
       />
+
+      {story && !isEmptyFilings ? (
+        <FilingViewerDialog
+          filing={selectedFiling}
+          story={story}
+          onClose={() => setSelectedFilingKey(null)}
+          onJumpToFinding={handleJumpToFinding}
+        />
+      ) : null}
     </div>
+  )
+}
+
+export function App() {
+  const [resetKey, setResetKey] = useState(0)
+  return (
+    <ErrorBoundary onResetToSample={() => setResetKey((k) => k + 1)}>
+      <AppContent key={resetKey} />
+    </ErrorBoundary>
   )
 }
 

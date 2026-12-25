@@ -4,6 +4,7 @@ import type {
   RevenueChange,
   YearStoryRow,
 } from '../domain/index.ts'
+import { KeepUnitsTogether } from './KeepUnitsTogether.tsx'
 
 const MARKER_LABELS: Record<string, string> = {
   unit_mistake: 'Check unit',
@@ -107,37 +108,39 @@ export function LedgerFigures({
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1 md:gap-y-2.5">
         <div>
           <dt className="text-[13px] text-muted">Revenue</dt>
-          <dd className="tabular-nums text-[16px] font-semibold text-ink">
+          <dd className="tabular-nums text-[16px] font-semibold whitespace-nowrap text-ink">
             {accounts.revenueDisplay}
             {accounts.isLikelyAdjusted && accounts.filedRevenueDisplay ? (
-              <span className="block text-[13px] font-normal text-warning-ink">
+              <span className="block text-[13px] font-normal whitespace-nowrap text-warning-ink">
                 likely (filed {accounts.filedRevenueDisplay})
               </span>
             ) : null}
           </dd>
           {revChange ? (
-            <dd className="tabular-nums text-[13px] text-muted">{revChange}</dd>
+            <dd className="tabular-nums text-[13px] text-muted">
+              <KeepUnitsTogether text={revChange} />
+            </dd>
           ) : null}
         </div>
 
         <div>
           <dt className="text-[13px] text-muted">Profit / loss</dt>
           <dd
-            className={`tabular-nums text-[16px] font-semibold ${
+            className={`tabular-nums text-[16px] font-semibold whitespace-nowrap ${
               isLoss ? 'text-loss' : 'text-profit'
             }`}
           >
             {accounts.profitDisplay}
             {isLoss ? ' loss' : ''}
             {accounts.isLikelyAdjusted && accounts.filedProfitDisplay ? (
-              <span className="block text-[13px] font-normal text-warning-ink">
+              <span className="block text-[13px] font-normal whitespace-nowrap text-warning-ink">
                 likely (filed {accounts.filedProfitDisplay})
               </span>
             ) : null}
           </dd>
           {profitChange ? (
             <dd className="tabular-nums text-[13px] text-muted">
-              {profitChange}
+              <KeepUnitsTogether text={profitChange} />
             </dd>
           ) : null}
         </div>

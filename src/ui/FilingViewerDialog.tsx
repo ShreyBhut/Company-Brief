@@ -120,10 +120,10 @@ export function FilingViewerDialog({
                 {rawEntries.map(([key, value]) => (
                   <div
                     key={key}
-                    className="grid grid-cols-[9.5rem_1fr] gap-3 py-2.5 text-[15px]"
+                    className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-3 py-2.5 text-[15px]"
                   >
                     <dt className="text-muted">{formatRawFieldLabel(key)}</dt>
-                    <dd className="tabular-nums font-medium break-words text-ink">
+                    <dd className="tabular-nums font-medium [overflow-wrap:anywhere] text-ink">
                       {formatRawFieldValue(value)}
                     </dd>
                   </div>
@@ -139,10 +139,10 @@ export function FilingViewerDialog({
                 {convertedRows.map((row) => (
                   <div
                     key={row.label}
-                    className="grid grid-cols-[9.5rem_1fr] gap-3 py-2.5 text-[15px]"
+                    className="grid grid-cols-[9.5rem_minmax(0,1fr)] gap-3 py-2.5 text-[15px]"
                   >
                     <dt className="text-muted">{row.label}</dt>
-                    <dd className="tabular-nums font-medium break-words text-ink">
+                    <dd className="tabular-nums font-medium [overflow-wrap:anywhere] text-ink">
                       {row.value}
                     </dd>
                   </div>

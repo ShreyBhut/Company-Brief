@@ -4,6 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from './App.tsx'
 import sampleRaw from './data/filings.json?raw'
 
+function hasExactText(text: string) {
+  return (_content: string, element: Element | null) =>
+    element?.textContent === text &&
+    Array.from(element.children).every((child) => child.textContent !== text)
+}
+
 describe('App', () => {
   afterEach(() => {
     cleanup()
@@ -21,7 +27,10 @@ describe('App', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Incorporated 11 Jul 2016. Latest accounts: FY 2024-25.',
+        (_content, element) =>
+          element?.tagName === 'P' &&
+          element.textContent ===
+            'Incorporated 11 Jul 2016. Latest accounts: FY 2024-25.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -35,7 +44,9 @@ describe('App', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
+        hasExactText(
+          'Set up in July 2016. Revenue growth compares FY 2017-18, its first full year, with FY 2024-25.',
+        ),
       ),
     ).toBeInTheDocument()
 
@@ -97,9 +108,15 @@ describe('App', () => {
       render(<App />)
 
       const ledger = screen.getByLabelText('Year by year')
-      expect(within(ledger).getByText('FY 2016-17')).toBeInTheDocument()
-      expect(within(ledger).getByText('FY 2020-21')).toBeInTheDocument()
-      expect(within(ledger).getByText('FY 2024-25')).toBeInTheDocument()
+      expect(
+        within(ledger).getByText('FY 2016-17', { selector: 'div' }),
+      ).toBeInTheDocument()
+      expect(
+        within(ledger).getByText('FY 2020-21', { selector: 'div' }),
+      ).toBeInTheDocument()
+      expect(
+        within(ledger).getByText('FY 2024-25', { selector: 'div' }),
+      ).toBeInTheDocument()
       expect(
         within(ledger).queryByRole('button', { name: 'View filing' }),
       ).not.toBeInTheDocument()
@@ -209,17 +226,20 @@ describe('App', () => {
     expect(filedRadio).not.toBeChecked()
 
     expect(
-      screen.getAllByText('+26% vs FY 2023-24 (likely figure)').length,
+      screen.getAllByText(hasExactText('+26% vs FY 2023-24 (likely figure)'))
+        .length,
     ).toBeGreaterThan(0)
     expect(
-      screen.getByText('Not compared: FY 2016-17 was a part year'),
+      screen.getByText(
+        hasExactText('Not compared: FY 2016-17 was a part year'),
+      ),
     ).toBeInTheDocument()
-    expect(screen.getAllByText('likely, filed ₹8.91 L').length).toBeGreaterThan(
-      0,
-    )
-    expect(screen.getAllByText('likely, filed ₹77,000').length).toBeGreaterThan(
-      0,
-    )
+    expect(
+      screen.getAllByText(hasExactText('likely, filed ₹8.91 L')).length,
+    ).toBeGreaterThan(0)
+    expect(
+      screen.getAllByText(hasExactText('likely, filed ₹77,000')).length,
+    ).toBeGreaterThan(0)
     expect(screen.getAllByText('−₹22.6 L loss').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Revised').length).toBeGreaterThan(0)
     expect(screen.getAllByText('No accounts').length).toBeGreaterThan(0)
@@ -232,10 +252,12 @@ describe('App', () => {
     await user.click(filedRadio)
     expect(filedRadio).toBeChecked()
     expect(
-      screen.getByText('Not comparable: check the FY 2023-24 unit'),
+      screen.getByText(
+        hasExactText('Not comparable: check the FY 2023-24 unit'),
+      ),
     ).toBeInTheDocument()
     expect(
-      screen.queryByText('+26% vs FY 2023-24 (likely figure)'),
+      screen.queryByText(hasExactText('+26% vs FY 2023-24 (likely figure)')),
     ).not.toBeInTheDocument()
     const unitFindingAsFiled = screen
       .getByLabelText('What we found in the data')
@@ -247,7 +269,7 @@ describe('App', () => {
     expect(unitFindingAsFiled?.textContent).not.toContain('₹77 L')
     expect(
       within(screen.getByLabelText('Year by year'))
-        .getByText('FY 2023-24')
+        .getByText('FY 2023-24', { selector: 'div' })
         .closest('li')?.textContent,
     ).toContain('₹8.91 L')
     expect(screen.getAllByText('check unit').length).toBeGreaterThan(0)
@@ -302,6 +324,203 @@ describe('App', () => {
     for (const blob of capturedBlobs) {
       expect(blob.size).toBe(new TextEncoder().encode(sampleRaw).byteLength)
       expect(await blob.text()).toBe(sampleRaw)
+    }
+  })
+
+  it('downloads the original File object byte for byte, including a leading UTF-8 BOM', async () => {
+    const user = userEvent.setup()
+    const origShowModal = HTMLDialogElement.prototype.showModal
+    const origClose = HTMLDialogElement.prototype.close
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+
+    const capturedObjects: Array<Blob | MediaSource> = []
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(
+      (obj: Blob | MediaSource) => {
+        capturedObjects.push(obj)
+        return 'blob:bom-file'
+      },
+    )
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    try {
+      const jsonText = JSON.stringify({
+        company: 'BOM Preserved Pvt Ltd',
+        filings: [
+          {
+            id: 'B1',
+            form: 'Incorporation',
+            filed: '2023-05-10',
+            financial_year: null,
+            directors: ['Asha Nair'],
+            capital_inr: 100000,
+          },
+        ],
+      })
+      const jsonBytes = new TextEncoder().encode(jsonText)
+      const bomBytes = new Uint8Array([0xef, 0xbb, 0xbf, ...jsonBytes])
+      const bomFile = new File([bomBytes], 'with-bom.json', {
+        type: 'application/json',
+      })
+
+      render(<App />)
+      await user.click(
+        screen.getByRole('button', { name: 'Open another file' }),
+      )
+      const input = screen.getByLabelText('Choose JSON file')
+      await user.upload(input, bomFile)
+
+      expect(
+        await screen.findByRole('heading', { name: 'BOM Preserved Pvt Ltd' }),
+      ).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Loaded BOM Preserved Pvt Ltd with 1 filing.',
+      )
+
+      await user.click(
+        screen.getByRole('button', { name: 'Download filings (JSON)' }),
+      )
+
+      expect(capturedObjects).toHaveLength(1)
+      expect(capturedObjects[0]).toBe(bomFile)
+      const downloadedBytes = new Uint8Array(
+        await (capturedObjects[0] as Blob).arrayBuffer(),
+      )
+      expect(downloadedBytes).toEqual(bomBytes)
+      expect(downloadedBytes[0]).toBe(0xef)
+      expect(downloadedBytes[1]).toBe(0xbb)
+      expect(downloadedBytes[2]).toBe(0xbf)
+    } finally {
+      HTMLDialogElement.prototype.showModal = origShowModal
+      HTMLDialogElement.prototype.close = origClose
+    }
+  })
+
+  it('shows only the company name, "No filings yet", and recovery actions for filings: []', async () => {
+    const user = userEvent.setup()
+    const origShowModal = HTMLDialogElement.prototype.showModal
+    const origClose = HTMLDialogElement.prototype.close
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+
+    try {
+      render(<App />)
+      await user.click(
+        screen.getByRole('button', { name: 'Open another file' }),
+      )
+      await user.click(screen.getByRole('button', { name: 'No filings yet' }))
+
+      expect(
+        screen.getByRole('heading', {
+          name: 'Deccan Solar Systems Private Limited',
+        }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole('heading', { name: 'No filings yet' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('Headline figures'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('Revenue and profit'),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByLabelText('Year by year')).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText('What we found in the data'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.getByRole('button', { name: 'Load sample file' }),
+      ).toBeInTheDocument()
+    } finally {
+      HTMLDialogElement.prototype.showModal = origShowModal
+      HTMLDialogElement.prototype.close = origClose
+    }
+  })
+
+  it('links the unreadable-records notice near the top to the separate details section', async () => {
+    const user = userEvent.setup()
+    const origShowModal = HTMLDialogElement.prototype.showModal
+    const origClose = HTMLDialogElement.prototype.close
+    const origScrollIntoView = Element.prototype.scrollIntoView
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+    Element.prototype.scrollIntoView = function () {}
+
+    try {
+      render(<App />)
+      await user.click(
+        screen.getByRole('button', { name: 'Open another file' }),
+      )
+      await user.click(
+        screen.getByRole('button', { name: 'Some unreadable records' }),
+      )
+
+      const notice = screen.getByLabelText('Unreadable records notice')
+      const link = within(notice).getByRole('link', {
+        name: "3 filings couldn't be read",
+      })
+      expect(link).toHaveAttribute('href', '#invalid-filings')
+      await user.click(link)
+
+      const invalidSection = document.getElementById('invalid-filings')
+      expect(invalidSection).toHaveFocus()
+      expect(
+        within(screen.getByLabelText('What we found in the data')).queryByText(
+          /couldn't be read/i,
+        ),
+      ).not.toBeInTheDocument()
+    } finally {
+      HTMLDialogElement.prototype.showModal = origShowModal
+      HTMLDialogElement.prototype.close = origClose
+      Element.prototype.scrollIntoView = origScrollIntoView
+    }
+  })
+
+  it('replaces the previous company with the dedicated error panel on failed loads', async () => {
+    const user = userEvent.setup()
+    const origShowModal = HTMLDialogElement.prototype.showModal
+    const origClose = HTMLDialogElement.prototype.close
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute('open')
+    }
+
+    try {
+      render(<App />)
+      await user.click(
+        screen.getByRole('button', { name: 'Open another file' }),
+      )
+      await user.click(screen.getByRole('button', { name: 'Load pasted JSON' }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent('This file is empty')
+      expect(
+        screen.queryByText('Tarangini Packaging Private Limited'),
+      ).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Load sample file' }))
+      expect(
+        screen.getByRole('heading', {
+          name: 'Tarangini Packaging Private Limited',
+        }),
+      ).toBeInTheDocument()
+    } finally {
+      HTMLDialogElement.prototype.showModal = origShowModal
+      HTMLDialogElement.prototype.close = origClose
     }
   })
 })

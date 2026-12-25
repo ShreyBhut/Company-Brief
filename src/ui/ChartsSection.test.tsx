@@ -84,5 +84,13 @@ describe('ChartsSection', () => {
     expect(
       screen.getByText('No accounts filings are on record yet to chart.'),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'Revenue and profit charts use different rupee scales.',
+      ),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('radio', { name: 'Likely reading' }),
+    ).not.toBeInTheDocument()
   })
 })

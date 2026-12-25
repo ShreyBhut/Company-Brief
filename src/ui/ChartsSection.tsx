@@ -39,20 +39,24 @@ export function ChartsSection({
             <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
               Revenue and profit
             </h2>
-            <p className="mt-1 text-[14px] text-muted sm:text-[15px]">
-              Revenue and profit charts use different rupee scales.
-            </p>
+            {model.hasAccounts ? (
+              <p className="mt-1 text-[14px] text-muted sm:text-[15px]">
+                Revenue and profit charts use different rupee scales.
+              </p>
+            ) : null}
           </div>
 
           {model.hasAccounts ? (
             <>
-              <div className="sm:col-span-2 sm:col-start-1 sm:row-start-2">
-                <ViewSwitch
-                  view={view}
-                  onChange={onChangeView}
-                  flaggedUnitYears={model.flaggedUnitYears}
-                />
-              </div>
+              {model.flaggedUnitYears.length > 0 ? (
+                <div className="sm:col-span-2 sm:col-start-1 sm:row-start-2">
+                  <ViewSwitch
+                    view={view}
+                    onChange={onChangeView}
+                    flaggedUnitYears={model.flaggedUnitYears}
+                  />
+                </div>
+              ) : null}
 
               <div className="sm:col-start-2 sm:row-start-1 sm:justify-self-end">
                 <button
