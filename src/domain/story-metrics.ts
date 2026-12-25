@@ -138,6 +138,16 @@ export function computeProfitChange(
     }
   }
   const usesLikelyValue = curr.isLikelyAdjusted || prev.isLikelyAdjusted
+  if (prevIsPartYear) {
+    return {
+      status: 'part_year',
+      pct: null,
+      display: `Not compared: FY ${prev.fy} was a part year`,
+      comparedToFy: prev.fy,
+      isAfterGap,
+      usesLikelyValue: false,
+    }
+  }
   if (prev.profitRupees < 0 && curr.profitRupees > 0) {
     return {
       status: 'loss_to_profit',
@@ -169,16 +179,6 @@ export function computeProfitChange(
       comparedToFy: prev.fy,
       isAfterGap,
       usesLikelyValue,
-    }
-  }
-  if (prevIsPartYear) {
-    return {
-      status: 'part_year',
-      pct: null,
-      display: `Not compared: FY ${prev.fy} was a part year`,
-      comparedToFy: prev.fy,
-      isAfterGap,
-      usesLikelyValue: false,
     }
   }
   const pct =

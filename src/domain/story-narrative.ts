@@ -89,7 +89,13 @@ export function buildStoryNarrative(params: {
           : 'It reported a loss in every year on file.',
       )
     } else {
-      const list = params.lossYears.map((fy) => `FY ${fy}`).join(' and ')
+      const labeled = params.lossYears.map((fy) => `FY ${fy}`)
+      const list =
+        labeled.length === 1
+          ? labeled[0]
+          : labeled.length === 2
+            ? `${labeled[0]} and ${labeled[1]}`
+            : `${labeled.slice(0, -1).join(', ')} and ${labeled[labeled.length - 1]}`
       sentences.push(
         `It made a loss in ${list}, and a profit in every other year on file.`,
       )

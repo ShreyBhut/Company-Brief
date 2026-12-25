@@ -179,8 +179,9 @@ describe('SPEC section 6 expected results for the sample', () => {
       comparedToFy: '2016-17',
     })
     expect(fy2017?.accounts?.profitChange).toMatchObject({
-      status: 'loss_to_profit',
-      display: 'moved from loss to profit',
+      status: 'part_year',
+      pct: null,
+      display: 'Not compared: FY 2016-17 was a part year',
       comparedToFy: '2016-17',
     })
 
@@ -365,6 +366,58 @@ describe('SPEC section 6 expected results for the sample', () => {
     expect(res.story.storyHeadline).toBe('Revenue grew from ₹25 L to ₹40 L')
     expect(res.story.storySentences).toContain(
       'It reported a loss in every year on file.',
+    )
+  })
+
+  it('formats 3 or more loss years with commas and one "and"', () => {
+    const payload = {
+      company: 'Multi Loss Co',
+      filings: [
+        {
+          id: 'A1',
+          form: 'Accounts',
+          filed: '2022-10-01',
+          financial_year: '2021-22',
+          unit: 'lakhs',
+          revenue: 10,
+          profit: -1,
+        },
+        {
+          id: 'A2',
+          form: 'Accounts',
+          filed: '2023-10-01',
+          financial_year: '2022-23',
+          unit: 'lakhs',
+          revenue: 12,
+          profit: -2,
+        },
+        {
+          id: 'A3',
+          form: 'Accounts',
+          filed: '2024-10-01',
+          financial_year: '2023-24',
+          unit: 'lakhs',
+          revenue: 15,
+          profit: -3,
+        },
+        {
+          id: 'A4',
+          form: 'Accounts',
+          filed: '2025-10-01',
+          financial_year: '2024-25',
+          unit: 'lakhs',
+          revenue: 20,
+          profit: 4,
+        },
+      ],
+    }
+
+    const res = analyzeFilings(JSON.stringify(payload), 'likely', FIXED_TODAY)
+    expect(res.ok).toBe(true)
+    if (!res.ok) throw new Error(res.error.message)
+
+    expect(res.story.storySentences).toContain(
+      'It made a loss in FY 2021-22, FY 2022-23 and FY 2023-24, and a profit in every other year on file.',
     )
   })
 

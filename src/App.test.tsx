@@ -230,10 +230,10 @@ describe('App', () => {
         .length,
     ).toBeGreaterThan(0)
     expect(
-      screen.getByText(
+      screen.getAllByText(
         hasExactText('Not compared: FY 2016-17 was a part year'),
       ),
-    ).toBeInTheDocument()
+    ).toHaveLength(2)
     expect(
       screen.getAllByText(hasExactText('likely, filed ₹8.91 L')).length,
     ).toBeGreaterThan(0)
