@@ -6,9 +6,9 @@ Live site: https://company-brief-nine.vercel.app/
 
 ## Screenshots
 
-| Laptop (1440px)                                                                                                                                                                               | Phone (390px)                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Laptop view showing the compact navy header, sticky section nav, story headline, three headline figures with mini trend bars, and 4 things to check grid](docs/screenshots/laptop-1440.png) | ![Phone view showing the compact navy header, single-row sticky nav, story headline, and headline figures with mini trend bars](docs/screenshots/phone-390.png) |
+| Laptop (1440px)                                                                                                                                                                                   | Phone (390px)                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Laptop view showing the compact graphite header, sticky section nav, story headline, three headline figures with mini trend bars, and 4 things to check grid](docs/screenshots/laptop-1440.png) | ![Phone view showing the compact graphite header, single-row sticky nav, story headline, and headline figures with mini trend bars](docs/screenshots/phone-390.png) |
 
 ## How data problems are handled
 
