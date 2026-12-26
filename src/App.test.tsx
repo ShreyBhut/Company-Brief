@@ -146,13 +146,13 @@ describe('App', () => {
 
       const ledger = screen.getByLabelText('Year by year')
       expect(
-        within(ledger).getByText('FY 2016-17', { selector: 'div' }),
+        within(ledger).getByRole('button', { name: 'FY 2016-17' }),
       ).toBeInTheDocument()
       expect(
-        within(ledger).getByText('FY 2020-21', { selector: 'div' }),
+        within(ledger).getByRole('button', { name: 'FY 2020-21' }),
       ).toBeInTheDocument()
       expect(
-        within(ledger).getByText('FY 2024-25', { selector: 'div' }),
+        within(ledger).getByRole('button', { name: 'FY 2024-25' }),
       ).toBeInTheDocument()
       expect(
         within(ledger).queryByRole('button', { name: 'View filing' }),
@@ -272,12 +272,12 @@ describe('App', () => {
       ),
     ).toHaveLength(1)
     const fy2023Row = within(screen.getByLabelText('Year by year'))
-      .getByText('FY 2023-24', { selector: 'div' })
+      .getByRole('button', { name: 'FY 2023-24' })
       .closest('li')
     expect(fy2023Row?.textContent).not.toContain('(likely figure)')
     expect(fy2023Row?.textContent).toContain('+40% vs FY 2022-23')
     const fy2024Row = within(screen.getByLabelText('Year by year'))
-      .getByText('FY 2024-25', { selector: 'div' })
+      .getByRole('button', { name: 'FY 2024-25' })
       .closest('li')
     expect(fy2024Row?.textContent).toContain(
       '+26% vs FY 2023-24 (likely figure)',
@@ -317,7 +317,7 @@ describe('App', () => {
     expect(unitFindingAsFiled?.textContent).not.toContain('₹77 L')
     expect(
       within(screen.getByLabelText('Year by year'))
-        .getByText('FY 2023-24', { selector: 'div' })
+        .getByRole('button', { name: 'FY 2023-24' })
         .closest('li')?.textContent,
     ).toContain('₹8.91 L')
     expect(screen.getAllByText('check unit').length).toBeGreaterThan(0)

@@ -182,6 +182,7 @@ export function YearMarkers({
           href={`#${finding.id}`}
           onClick={(event) => {
             event.preventDefault()
+            event.stopPropagation()
             onJumpToFinding(finding.id)
           }}
           className="group inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-6"

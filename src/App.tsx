@@ -77,6 +77,9 @@ function AppContent({ today }: { today?: string }) {
   const [openFindingIds, setOpenFindingIds] = useState<Set<string>>(
     () => new Set(),
   )
+  const [collapsedCheckIds, setCollapsedCheckIds] = useState<Set<string>>(
+    () => new Set(),
+  )
   const [showAllYears, setShowAllYears] = useState(false)
   const [invalidListOpen, setInvalidListOpen] = useState(true)
   const [statusMessage, setStatusMessage] = useState('')
@@ -92,6 +95,7 @@ function AppContent({ today }: { today?: string }) {
     setView(DEFAULT_VIEW)
     setSelectedFilingKey(null)
     setOpenFindingIds(new Set())
+    setCollapsedCheckIds(new Set())
     setShowAllYears(false)
     setInvalidListOpen(invalidCount <= 10)
     if (window.location.hash) {
@@ -192,6 +196,14 @@ function AppContent({ today }: { today?: string }) {
         else next.delete(findingId)
         return next
       })
+      setCollapsedCheckIds((prev) => {
+        const isCollapsed = prev.has(findingId)
+        if (isCollapsed === !isOpen) return prev
+        const next = new Set(prev)
+        if (isOpen) next.delete(findingId)
+        else next.add(findingId)
+        return next
+      })
     },
     [],
   )
@@ -202,6 +214,12 @@ function AppContent({ today }: { today?: string }) {
         if (prev.has(findingId)) return prev
         const next = new Set(prev)
         next.add(findingId)
+        return next
+      })
+      setCollapsedCheckIds((prev) => {
+        if (!prev.has(findingId)) return prev
+        const next = new Set(prev)
+        next.delete(findingId)
         return next
       })
     })
@@ -322,6 +340,7 @@ function AppContent({ today }: { today?: string }) {
             <FindingsSection
               story={story}
               openFindingIds={openFindingIds}
+              collapsedCheckIds={collapsedCheckIds}
               onToggleFinding={handleToggleFinding}
               onSelectFiling={handleSelectFiling}
               onJumpToYear={handleJumpToYear}
