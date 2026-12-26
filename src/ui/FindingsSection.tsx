@@ -46,7 +46,7 @@ export function FindingsSection({
           <div className="mt-7 space-y-9">
             {check.length > 0 ? (
               <div>
-                <h3 className="inline-flex items-center rounded-[4px] border border-[#4a2612]/50 bg-[#e6d3c5] px-2.5 py-1 text-[16px] font-semibold text-[#3d1e0d]">
+                <h3 className="inline-flex items-center rounded-[4px] border border-[#d4a017] bg-[#fef08a] px-2.5 py-1 text-[16px] font-semibold text-[#3f2c00]">
                   Please check ({check.length})
                 </h3>
                 <ol className="mt-3 space-y-4">
