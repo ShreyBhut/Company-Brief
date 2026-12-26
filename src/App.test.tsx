@@ -21,7 +21,6 @@ describe('App', () => {
   it('renders the header, story, three headline figures, check list, and footer', () => {
     render(<App today={TEST_TODAY} />)
 
-    expect(screen.getByText('Company story')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', {
         name: 'Tarangini Packaging Private Limited',
@@ -36,8 +35,11 @@ describe('App', () => {
       ),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('This company and every figure are made up.'),
+      screen.getByRole('button', { name: 'Open another file' }),
     ).toBeInTheDocument()
+    expect(
+      screen.queryByText('This company and every figure are made up.'),
+    ).not.toBeInTheDocument()
 
     expect(
       screen.getByRole('heading', {
@@ -337,7 +339,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('downloads the loaded filings JSON byte for byte from top bar and footer', async () => {
+  it('downloads the loaded filings JSON byte for byte from the footer', async () => {
     const user = userEvent.setup()
     const capturedBlobs: Blob[] = []
 
@@ -357,15 +359,12 @@ describe('App', () => {
     render(<App today={TEST_TODAY} />)
 
     await user.click(
-      screen.getByRole('button', { name: 'Download filings (JSON)' }),
-    )
-    await user.click(
       screen.getByRole('button', { name: 'Download original JSON' }),
     )
 
-    expect(createObjectUrlSpy).toHaveBeenCalledTimes(2)
-    expect(revokeObjectUrlSpy).toHaveBeenCalledTimes(2)
-    expect(clickSpy).toHaveBeenCalledTimes(2)
+    expect(createObjectUrlSpy).toHaveBeenCalledTimes(1)
+    expect(revokeObjectUrlSpy).toHaveBeenCalledTimes(1)
+    expect(clickSpy).toHaveBeenCalledTimes(1)
 
     for (const blob of capturedBlobs) {
       expect(blob.size).toBe(new TextEncoder().encode(sampleRaw).byteLength)
@@ -429,7 +428,7 @@ describe('App', () => {
       )
 
       await user.click(
-        screen.getByRole('button', { name: 'Download filings (JSON)' }),
+        screen.getByRole('button', { name: 'Download original JSON' }),
       )
 
       expect(capturedObjects).toHaveLength(1)
@@ -472,9 +471,6 @@ describe('App', () => {
       ).toBeInTheDocument()
       expect(
         screen.getByRole('heading', { name: 'No filings yet' }),
-      ).toBeInTheDocument()
-      expect(
-        screen.getByRole('button', { name: 'Download filings (JSON)' }),
       ).toBeInTheDocument()
       expect(
         screen.getByRole('button', { name: 'Download original JSON' }),

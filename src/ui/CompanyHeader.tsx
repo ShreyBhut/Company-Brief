@@ -1,10 +1,11 @@
+import { FolderOpen } from 'lucide-react'
 import { KeepUnitsTogether } from './KeepUnitsTogether.tsx'
 
 type CompanyHeaderProps = {
   company: string
   incorporatedDisplay: string | null
   latestAccountsFy: string | null
-  note?: string
+  onOpenFile: () => void
 }
 
 function getCompanyHeadingClass(length: number): string {
@@ -21,7 +22,7 @@ export function CompanyHeader({
   company,
   incorporatedDisplay,
   latestAccountsFy,
-  note,
+  onOpenFile,
 }: CompanyHeaderProps) {
   const datesLine = [
     incorporatedDisplay ? `Incorporated ${incorporatedDisplay}.` : null,
@@ -33,7 +34,7 @@ export function CompanyHeader({
   return (
     <section
       aria-labelledby="company-name"
-      className="mx-auto max-w-[1040px] px-5 pt-3.5 pb-4 sm:px-8 sm:pt-4 sm:pb-4.5"
+      className="mx-auto flex max-w-[1040px] flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-5"
     >
       <div className="min-w-0">
         <h1
@@ -42,21 +43,22 @@ export function CompanyHeader({
         >
           {company}
         </h1>
-        {datesLine || note ? (
-          <div className="mt-1.5 flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4">
-            {datesLine ? (
-              <p className="text-[14px] text-navy-muted sm:text-[15px]">
-                <KeepUnitsTogether text={datesLine} />
-              </p>
-            ) : null}
-            {note ? (
-              <p className="text-[13px] text-navy-muted/90 [overflow-wrap:anywhere] sm:text-[14px]">
-                {note}
-              </p>
-            ) : null}
-          </div>
+        {datesLine ? (
+          <p className="mt-1.5 text-[14px] text-navy-muted sm:text-[15px]">
+            <KeepUnitsTogether text={datesLine} />
+          </p>
         ) : null}
       </div>
+
+      <button
+        type="button"
+        aria-label="Open another file"
+        onClick={onOpenFile}
+        className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-[6px] border border-white/25 px-3 text-[13px] font-medium whitespace-nowrap text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:self-auto sm:gap-2 sm:px-3.5 sm:text-[14px]"
+      >
+        <FolderOpen className="h-4 w-4 text-navy-muted" aria-hidden="true" />
+        <span>Open another file</span>
+      </button>
     </section>
   )
 }

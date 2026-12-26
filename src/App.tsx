@@ -23,7 +23,6 @@ import { NoFilingsView } from './ui/NoFilingsView.tsx'
 import { OpenFileDialog } from './ui/OpenFileDialog.tsx'
 import { SectionNav, type SectionId } from './ui/SectionNav.tsx'
 import { StorySection } from './ui/StorySection.tsx'
-import { TopBar } from './ui/TopBar.tsx'
 import { downloadJson, downloadRawJson } from './ui/download.ts'
 
 function getLocalTodayIso(): string {
@@ -268,17 +267,12 @@ function AppContent({ today }: { today?: string }) {
       </output>
 
       <header className="bg-navy text-white">
-        <TopBar
-          onOpenFile={() => setOpenFileOpen(true)}
-          onDownloadRaw={handleDownloadRaw}
-          showDownload={result.ok}
-        />
         {story ? (
           <CompanyHeader
             company={story.company}
             incorporatedDisplay={story.incorporatedDisplay}
             latestAccountsFy={story.latestAccountsFy}
-            note={story.note}
+            onOpenFile={() => setOpenFileOpen(true)}
           />
         ) : null}
       </header>
