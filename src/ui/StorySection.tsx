@@ -32,7 +32,7 @@ export function StorySection({
     <section
       id="story"
       aria-label="Company story"
-      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pt-5 pb-9 sm:px-8 sm:pt-6 sm:pb-11"
+      className="mx-auto max-w-[1040px] scroll-mt-16 px-5 pt-5 pb-5 sm:px-8 sm:pt-6 sm:pb-6"
     >
       <div aria-label="Company story summary" className="min-w-0">
         <h2 className="font-serif text-[25px] leading-[1.18] font-semibold tracking-[-0.02em] text-balance text-ink [overflow-wrap:anywhere] sm:text-[31px] sm:leading-[1.14]">
@@ -127,7 +127,7 @@ export function StorySection({
       ) : null}
 
       {invalidCount > 0 || checkFindings.length > 0 ? (
-        <div className="mt-4 space-y-3 sm:mt-5">
+        <div className="mt-5 space-y-3 sm:mt-6">
           {invalidCount > 0 ? (
             <div
               aria-label="Unreadable records notice"
