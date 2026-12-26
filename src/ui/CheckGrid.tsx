@@ -24,7 +24,7 @@ export function CheckGrid({
 
   return (
     <details aria-label="Things to check" className="group block">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-[4px] border border-[#6b3e26]/35 bg-[#f4ebe4] px-2.5 py-1 align-top text-[14px] font-semibold text-[#5c341e] transition-colors marker:hidden hover:border-[#6b3e26]/65 hover:bg-[#eee1d7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-8 sm:text-[15px]">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-[4px] border border-[#4a2612]/50 bg-[#e6d3c5] px-2.5 py-1 align-top text-[14px] font-semibold text-[#3d1e0d] transition-colors marker:hidden hover:border-[#4a2612]/75 hover:bg-[#dcc4b2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-8 sm:text-[15px]">
         <span>
           {findings.length === 1
             ? '1 thing to check'
@@ -32,7 +32,7 @@ export function CheckGrid({
         </span>
         <ChevronRight
           aria-hidden="true"
-          className="h-4 w-4 shrink-0 text-[#5c341e]/80 transition-transform group-open:rotate-90"
+          className="h-4 w-4 shrink-0 text-[#3d1e0d]/85 transition-transform group-open:rotate-90"
         />
       </summary>
 

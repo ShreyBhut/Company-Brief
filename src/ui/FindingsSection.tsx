@@ -46,7 +46,7 @@ export function FindingsSection({
           <div className="mt-7 space-y-9">
             {check.length > 0 ? (
               <div>
-                <h3 className="text-[17px] font-semibold text-warning">
+                <h3 className="inline-flex items-center rounded-[4px] border border-[#4a2612]/50 bg-[#e6d3c5] px-2.5 py-1 text-[16px] font-semibold text-[#3d1e0d]">
                   Please check ({check.length})
                 </h3>
                 <ol className="mt-3 space-y-4">
@@ -118,7 +118,7 @@ export function FindingsSection({
 
             {handled.length > 0 ? (
               <div>
-                <h3 className="text-[17px] font-semibold text-ink">
+                <h3 className="inline-flex items-center rounded-[4px] border border-[#d4a017] bg-[#fef08a] px-2.5 py-1 text-[16px] font-semibold text-[#3f2c00]">
                   Handled for you ({handled.length})
                 </h3>
                 <div className="mt-3 space-y-2.5">
@@ -139,7 +139,7 @@ export function FindingsSection({
 
             {context.length > 0 ? (
               <div>
-                <h3 className="text-[17px] font-semibold text-ink">
+                <h3 className="inline-flex items-center rounded-[4px] border border-[#d4a017] bg-[#fef08a] px-2.5 py-1 text-[16px] font-semibold text-[#3f2c00]">
                   Good to know ({context.length})
                 </h3>
                 <div className="mt-3 space-y-2.5">
