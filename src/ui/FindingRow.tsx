@@ -53,19 +53,18 @@ export function FindingBody({
         </div>
 
         {finding.verify ? (
-          <div className="grid grid-cols-1 gap-1 rounded-[6px] border border-warning/25 bg-warning-bg px-3 py-2.5 sm:grid-cols-[8.75rem_minmax(0,1fr)] sm:items-start sm:gap-3">
-            <dt className="inline-flex items-center gap-1.5 pt-0.5 text-[14px] font-semibold text-warning-ink">
+          <div className="grid grid-cols-1 gap-1 border-t border-line/70 pt-2.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-start sm:gap-3">
+            <dt className="inline-flex items-center gap-1.5 pt-0.5 text-[14px] font-semibold text-ink">
               <AlertCircle
                 aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-warning"
+                className="h-3.5 w-3.5 shrink-0 text-loss"
               />
               <span>What to confirm</span>
             </dt>
-            <dd className="text-warning-ink">
+            <dd className="text-muted">
               <HighlightFindingText
                 text={finding.verify}
                 filingIds={finding.filingIds}
-                tone="warning"
               />
             </dd>
           </div>
