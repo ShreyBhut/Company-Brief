@@ -218,7 +218,7 @@ test('Row 8: one year only renders story and charts cleanly', async ({
   await expect(
     page.getByLabel('Headline figures').getByText('Revenue growth'),
   ).toBeHidden()
-  await expect(page.getByRole('radio', { name: 'Likely reading' })).toBeHidden()
+  await expect(page.getByRole('radio', { name: 'Likely figures' })).toBeHidden()
   await assertHealthyPage(page)
 
   await page.setViewportSize({ width: 360, height: 800 })
@@ -284,7 +284,7 @@ test('Row 9b: 40 years scroll charts inside their own box and links open collaps
   // Clicking a missing-accounts link targeting FY 1991-92 opens collapsed earlier years first
   await page
     .locator('#finding-missing_accounts-1991-92')
-    .getByRole('link', { name: 'Jump to FY 1991-92' })
+    .getByRole('link', { name: 'FY 1991-92' })
     .click()
   await expect(earlierYears).toHaveAttribute('open', '')
   await expect(page.locator('#year-1991-92')).toBeFocused()

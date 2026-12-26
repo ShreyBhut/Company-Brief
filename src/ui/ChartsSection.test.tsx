@@ -91,7 +91,7 @@ describe('ChartsSection', () => {
       ),
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('radio', { name: 'Likely reading' }),
+      screen.queryByRole('radio', { name: 'Likely figures' }),
     ).not.toBeInTheDocument()
   })
 

@@ -148,8 +148,8 @@ export function checkUnitMistake(context: CheckContext): FindingDraft[] {
     ) {
       const didText =
         context.view === 'filed'
-          ? `Showing the filed values (${formatRupees(mistake.filedRevenueRupees)} revenue and ${formatRupees(mistake.filedProfitRupees)} profit) and marking year-on-year changes involving FY ${mistake.financialYear} as "not comparable". Switch to "Likely reading" to see the suggested ${mistake.suggestedUnit} reading.`
-          : `In "Likely reading" view, read both figures in ${mistake.suggestedUnit} as ${formatRupees(mistake.suggestedRevenueRupees)} revenue and ${formatRupees(mistake.suggestedProfitRupees)} profit, keeping the filed numbers beside them.`
+          ? `Showing the filed values (${formatRupees(mistake.filedRevenueRupees)} revenue and ${formatRupees(mistake.filedProfitRupees)} profit) and marking year-on-year changes involving FY ${mistake.financialYear} as "not comparable". Switch to "Likely figures" to see the suggested ${mistake.suggestedUnit} reading.`
+          : `In "Likely figures" view, read both figures in ${mistake.suggestedUnit} as ${formatRupees(mistake.suggestedRevenueRupees)} revenue and ${formatRupees(mistake.suggestedProfitRupees)} profit, keeping the filed numbers beside them.`
 
       findings.push({
         kind: 'unit_mistake',

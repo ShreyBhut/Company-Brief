@@ -23,7 +23,7 @@ export function ViewSwitch({
   const groupName = useId()
   const explanation =
     flaggedUnitYears.length > 0
-      ? `${formatYearList(flaggedUnitYears)} looks like a unit mistake. Likely reading uses probable figures; As filed shows exact numbers from the filing.`
+      ? `${formatYearList(flaggedUnitYears)} looks like a unit mistake. Likely figures uses probable values; As filed shows exact numbers from the filing.`
       : 'No unit mistakes were flagged, so both views show the same numbers.'
 
   return (
@@ -46,7 +46,7 @@ export function ViewSwitch({
             onChange={() => onChange('likely')}
             className="sr-only"
           />
-          <span>Likely reading</span>
+          <span>Likely figures</span>
         </label>
 
         <label

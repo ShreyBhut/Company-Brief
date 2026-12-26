@@ -253,11 +253,11 @@ describe('App', () => {
     })
   })
 
-  it('switches the whole page between Likely reading and As filed and toggles the data table', async () => {
+  it('switches the whole page between Likely figures and As filed and toggles the data table', async () => {
     const user = userEvent.setup()
     render(<App today={TEST_TODAY} />)
 
-    const likelyRadio = screen.getByRole('radio', { name: 'Likely reading' })
+    const likelyRadio = screen.getByRole('radio', { name: 'Likely figures' })
     const filedRadio = screen.getByRole('radio', { name: 'As filed' })
     expect(likelyRadio).toBeChecked()
     expect(filedRadio).not.toBeChecked()

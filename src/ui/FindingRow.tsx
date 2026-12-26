@@ -119,12 +119,12 @@ export function CollapsibleFindingRow({
             <span className="block text-[15px] leading-snug font-semibold text-ink [overflow-wrap:anywhere] sm:text-[16px]">
               <KeepUnitsTogether text={finding.title} />
             </span>
+            {yearLabel && !yearInTitle ? (
+              <span className="mt-1 inline-flex rounded-[4px] border border-line bg-surface px-2 py-0.5 text-[13px] font-medium text-muted tabular-nums">
+                {yearLabel}
+              </span>
+            ) : null}
           </span>
-          {yearLabel && !yearInTitle ? (
-            <span className="hidden shrink-0 rounded-[4px] border border-line bg-surface px-2 py-0.5 text-[13px] font-medium whitespace-nowrap text-muted tabular-nums sm:inline-flex">
-              {yearLabel}
-            </span>
-          ) : null}
         </span>
         <ChevronRight
           aria-hidden="true"

@@ -85,7 +85,7 @@ export function buildCleanedExport(
     view: story.view,
     view_note:
       story.view === 'likely'
-        ? 'Likely reading: applies suggested unit adjustments where flagged, with filed values kept alongside.'
+        ? 'Likely figures: applies suggested unit adjustments where flagged, with filed values kept alongside.'
         : 'As filed: keeps exact filed amounts without unit adjustments.',
     as_of: story.today,
     incorporated: story.incorporatedDisplay,

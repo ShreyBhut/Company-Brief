@@ -66,7 +66,7 @@ export function FindingFilingLinks({
             className={ACTION_PILL_CLASS}
           >
             <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Jump to FY {fy}</span>
+            <span>FY {fy}</span>
           </a>
         ))}
       </div>

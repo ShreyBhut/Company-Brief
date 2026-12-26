@@ -48,7 +48,7 @@ export function ChartsTable({
   onSelectFiling,
   onJumpToFinding,
 }: ChartsTableProps) {
-  const viewLabel = view === 'likely' ? 'Likely reading' : 'As filed'
+  const viewLabel = view === 'likely' ? 'Likely figures' : 'As filed'
 
   return (
     <div className="overflow-x-auto rounded-[6px] border border-line bg-surface">

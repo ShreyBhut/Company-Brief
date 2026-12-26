@@ -83,7 +83,7 @@ test('1200x750 laptop: sticky nav, single findings, and years all land below the
   // Jump from missing-accounts finding directly to a single year
   await page
     .locator('#finding-missing_accounts-2020-21')
-    .getByRole('link', { name: 'Jump to FY 2020-21' })
+    .getByRole('link', { name: 'FY 2020-21' })
     .click()
   await assertBelowStickyNav(page, '#year-2020-21')
 
@@ -123,7 +123,7 @@ test('390x844 phone: sticky bar fits on one row and jump targets land below it',
 
   await page
     .locator('#finding-missing_accounts-2020-21')
-    .getByRole('link', { name: 'Jump to FY 2020-21' })
+    .getByRole('link', { name: 'FY 2020-21' })
     .click()
   await assertBelowStickyNav(page, '#year-2020-21')
 

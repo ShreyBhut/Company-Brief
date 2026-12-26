@@ -80,7 +80,7 @@ export function buildConvertedRows(
         const acc = yearRow?.accounts
         if (acc && acc.filingIndex === filing.index && acc.isLikelyAdjusted) {
           rows.push({
-            label: 'Likely reading',
+            label: 'Likely figures',
             value: `Revenue ${acc.revenueDisplay}, profit ${acc.profitDisplay}${(acc.profitRupees ?? 0) < 0 ? ' loss' : ''}`,
           })
         }
