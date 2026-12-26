@@ -97,7 +97,7 @@ export function LedgerRow({
 
       <div className={`overflow-hidden rounded-[6px] border ${card}`}>
         <div
-          className={`flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3.5 py-1.5 sm:px-4 ${isOpen ? headerOpen : headerClosed}`}
+          className={`relative flex min-h-12 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3.5 py-1.5 sm:px-4 ${isOpen ? headerOpen : headerClosed}`}
         >
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <button
@@ -105,7 +105,7 @@ export function LedgerRow({
               aria-expanded={isOpen}
               aria-controls={bodyId}
               onClick={() => setIsOpen((prev) => !prev)}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] pr-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-9"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[4px] pr-1 text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-9"
             >
               <ChevronRight
                 aria-hidden="true"
@@ -124,7 +124,7 @@ export function LedgerRow({
 
           {accounts?.status === 'valid' && accounts.marginDisplay ? (
             <span
-              className={`tabular-nums inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[13px] leading-tight font-semibold whitespace-nowrap ${
+              className={`pointer-events-none tabular-nums inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[13px] leading-tight font-semibold whitespace-nowrap ${
                 isLoss
                   ? 'border-loss/20 bg-[#fdf2f1] text-loss'
                   : 'border-profit/20 bg-[#edf7f2] text-profit'

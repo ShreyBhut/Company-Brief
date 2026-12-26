@@ -175,7 +175,7 @@ export function YearMarkers({
   if (markers.length === 0) return null
 
   return (
-    <div className="flex flex-wrap gap-x-1.5 gap-y-0 lg:gap-1.5">
+    <div className="relative z-10 flex flex-wrap gap-x-1.5 gap-y-0 lg:gap-1.5">
       {markers.map(({ finding, label }) => (
         <a
           key={finding.id}
