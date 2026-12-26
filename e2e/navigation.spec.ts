@@ -66,6 +66,8 @@ test('1200x750 laptop: sticky nav, single findings, and years all land below the
   )
 
   // Jump from check grid to single open finding
+  // Expand "4 things to check" (collapsed by default), then click a finding link.
+  await page.getByText('4 things to check').click()
   await page
     .locator('[aria-label="Things to check"]')
     .getByRole('link', { name: 'Probable unit mistake in FY 2023-24' })

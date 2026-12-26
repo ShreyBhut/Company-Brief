@@ -11,7 +11,8 @@ test('1440px laptop: links jump to findings, viewer opens/closes by keyboard, cl
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
 
-  // "4 things to check" links jump to their findings
+  // "4 things to check" starts collapsed; expand and jump to a finding
+  await page.getByText('4 things to check').click()
   const checkLink = page
     .locator('[aria-label="Things to check"]')
     .getByRole('link', { name: 'Probable unit mistake in FY 2023-24' })

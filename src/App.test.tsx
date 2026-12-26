@@ -88,8 +88,11 @@ describe('App', () => {
       }),
     ).toBeInTheDocument()
 
-    expect(screen.getByText('4 things to check')).toBeInTheDocument()
+    const checkSummary = screen.getByText('4 things to check')
+    expect(checkSummary).toBeInTheDocument()
     const checkList = screen.getByLabelText('Things to check')
+    expect(checkList).not.toHaveAttribute('open')
+    checkList.setAttribute('open', '')
     expect(
       within(checkList).getByRole('link', {
         name: 'Probable unit mistake in FY 2023-24',

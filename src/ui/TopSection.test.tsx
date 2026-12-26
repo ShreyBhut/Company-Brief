@@ -81,6 +81,9 @@ describe('CheckGrid', () => {
     render(<CheckGrid findings={findings} />)
 
     expect(screen.getByText('6 things to check')).toBeInTheDocument()
+    const details = screen.getByLabelText('Things to check')
+    expect(details).not.toHaveAttribute('open')
+    details.setAttribute('open', '')
     const list = screen.getByRole('list')
     expect(within(list).getAllByRole('link')).toHaveLength(4)
     expect(screen.queryByText('Check item 5')).not.toBeInTheDocument()
