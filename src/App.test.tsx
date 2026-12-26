@@ -112,10 +112,10 @@ describe('App', () => {
     ).toBeInTheDocument()
 
     expect(
-      screen.getByText(
+      screen.queryByText(
         'Made-up data. A take-home project, not an official FileSure record.',
       ),
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', {
         name: 'Download cleaned data and findings (JSON)',

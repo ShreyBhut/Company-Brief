@@ -355,7 +355,6 @@ function AppContent({ today }: { today?: string }) {
       </main>
 
       <Footer
-        isSample={source.isSample && result.ok}
         showDownloads={result.ok}
         onDownloadRaw={handleDownloadRaw}
         onDownloadCleaned={handleDownloadCleaned}
