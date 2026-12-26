@@ -184,9 +184,6 @@ test('360px phone: full-width latest revenue, >=44px tap targets, >=13px text, a
   await page.getByRole('button', { name: 'Open another file' }).click()
   await page.getByRole('button', { name: 'No filings yet' }).click()
   await expect(
-    page.getByRole('button', { name: 'Download filings (JSON)' }),
-  ).toBeVisible()
-  await expect(
     page.getByRole('button', { name: 'Download original JSON' }),
   ).toBeVisible()
   await expect(

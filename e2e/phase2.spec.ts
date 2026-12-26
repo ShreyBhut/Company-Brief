@@ -118,7 +118,7 @@ test('1440x900 laptop shows story, figures, and check list above the fold, downl
   expect(hasHorizontalOverflow).toBe(false)
 
   const downloadPromise = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download filings (JSON)' }).click()
+  await page.getByRole('button', { name: 'Download original JSON' }).click()
   const download = await downloadPromise
   const downloadPath = await download.path()
   expect(downloadPath).not.toBeNull()
