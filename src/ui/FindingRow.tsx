@@ -61,7 +61,7 @@ export function FindingBody({
               />
               <span>What to confirm</span>
             </dt>
-            <dd className="text-muted">
+            <dd className="italic text-muted">
               <HighlightFindingText
                 text={finding.verify}
                 filingIds={finding.filingIds}

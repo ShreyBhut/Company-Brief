@@ -38,7 +38,7 @@ export function StorySection({
         <h2 className="font-serif text-[25px] leading-[1.18] font-semibold tracking-[-0.02em] text-balance text-ink [overflow-wrap:anywhere] sm:text-[31px] sm:leading-[1.14]">
           <KeepUnitsTogether text={storyHeadline} />
         </h2>
-        <div className="mt-2.5 max-w-4xl space-y-1 text-[16px] leading-[1.5] text-muted [overflow-wrap:anywhere] sm:text-[16px] sm:leading-[1.48]">
+        <div className="mt-2.5 max-w-4xl space-y-1 text-[16px] leading-[1.5] italic text-muted [overflow-wrap:anywhere] sm:text-[16px] sm:leading-[1.48]">
           {storySentences.map((sentence) => (
             <p key={sentence}>
               <KeepUnitsTogether text={sentence} />
@@ -73,7 +73,7 @@ export function StorySection({
                 <div className="tabular-nums mt-0.5 text-[28px] leading-none font-semibold tracking-[-0.025em] whitespace-nowrap text-ink sm:text-[32px]">
                   {headlines.latestRevenue.amountDisplay}
                 </div>
-                <div className="mt-1 text-[13px] leading-snug text-muted sm:text-[14px]">
+                <div className="mt-1 text-[13px] leading-snug italic text-muted sm:text-[14px]">
                   <KeepUnitsTogether
                     text={headlines.latestRevenue.changeNote}
                   />
@@ -100,7 +100,7 @@ export function StorySection({
                 >
                   {headlines.latestProfit.amountDisplay}
                 </div>
-                <div className="mt-1 text-[13px] leading-snug whitespace-nowrap text-muted sm:text-[14px]">
+                <div className="mt-1 text-[13px] leading-snug whitespace-nowrap italic text-muted sm:text-[14px]">
                   FY {headlines.latestProfit.fy}
                 </div>
                 <ProfitTrendBars years={story.years} />
@@ -116,7 +116,7 @@ export function StorySection({
                   {headlines.growthSinceFirstFullYear.multipleDisplay}
                 </div>
                 {growthSinceText ? (
-                  <div className="mt-1 text-[13px] leading-snug text-muted sm:text-[14px]">
+                  <div className="mt-1 text-[13px] leading-snug italic text-muted sm:text-[14px]">
                     <KeepUnitsTogether text={growthSinceText} />
                   </div>
                 ) : null}

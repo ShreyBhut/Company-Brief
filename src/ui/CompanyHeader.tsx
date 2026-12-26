@@ -44,7 +44,7 @@ export function CompanyHeader({
           {company}
         </h1>
         {datesLine ? (
-          <p className="mt-1.5 text-[14px] text-navy-muted sm:text-[15px]">
+          <p className="mt-1.5 font-serif text-[14px] italic text-navy-muted sm:text-[15px]">
             <KeepUnitsTogether text={datesLine} />
           </p>
         ) : null}

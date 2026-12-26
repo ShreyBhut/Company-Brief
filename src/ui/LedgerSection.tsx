@@ -51,7 +51,7 @@ export function LedgerSection({
         <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
           Year by year
         </h2>
-        <p className="mt-1.5 max-w-3xl text-[15px] text-muted">
+        <p className="mt-1.5 max-w-3xl text-[15px] italic text-muted">
           Each financial year (FY) runs 1 April to 31 March. Dates show when
           forms were filed; profit margin is profit as a share of revenue.
         </p>

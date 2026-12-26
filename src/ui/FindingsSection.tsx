@@ -34,7 +34,7 @@ export function FindingsSection({
         <h2 className="font-serif text-[24px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[28px]">
           What we found in the data
         </h2>
-        <p className="mt-1.5 text-[15px] text-muted">
+        <p className="mt-1.5 text-[15px] italic text-muted">
           Every change made for clarity is shown beside the original filing.
         </p>
 

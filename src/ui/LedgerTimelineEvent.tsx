@@ -151,7 +151,7 @@ export function EventRowButton({
           {label}
         </span>
         {meta ? (
-          <span className="mt-0.5 block text-[13px] leading-snug text-muted [overflow-wrap:anywhere]">
+          <span className="mt-0.5 block text-[13px] leading-snug italic text-muted [overflow-wrap:anywhere]">
             {meta}
           </span>
         ) : null}

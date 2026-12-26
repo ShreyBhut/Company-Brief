@@ -68,7 +68,7 @@ export function ViewSwitch({
         </label>
       </fieldset>
 
-      <p className="max-w-xl text-[14px] leading-snug text-muted">
+      <p className="max-w-xl text-[14px] leading-snug italic text-muted">
         {explanation}
       </p>
     </div>

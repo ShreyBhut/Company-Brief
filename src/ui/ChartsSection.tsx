@@ -77,7 +77,7 @@ export function ChartsSection({
               Revenue and profit
             </h2>
             {model.hasAccounts ? (
-              <p className="mt-1 text-[14px] text-muted sm:text-[15px]">
+              <p className="mt-1 text-[14px] italic text-muted sm:text-[15px]">
                 Revenue and profit charts use different rupee scales.
               </p>
             ) : null}
